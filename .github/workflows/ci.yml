@@ -27,7 +27,7 @@ jobs:
           source=$(mktemp -d)
           git -C "$source" init -q
           pin=$(cat crates/flare-proto/proto-source-revision)
-          git -C "$source" fetch --depth 1 https://github.com/flare-im/flare-protocol.git "$pin"
+          git -C "$source" fetch --depth 1 https://github.com/flare-im/flare-im-protocol.git "$pin"
           python3 scripts/sync-common-proto.py --source "$source" --check
       - run: cargo fmt --manifest-path crates/flare-proto/Cargo.toml -- --check
       - run: cargo clippy --manifest-path crates/flare-proto/Cargo.toml --all-targets -- -D warnings

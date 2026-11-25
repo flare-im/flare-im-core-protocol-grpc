@@ -56,7 +56,7 @@ pub struct RecoveryAccessPoint {
     pub services: Option<Services>,
 }
 
-/// Edge 的标准入口布局（`flare-deploy` 的路由）。
+/// Edge 的标准入口布局（`flare-im-deploy` 的路由）。
 fn standard_services() -> Services {
     let path = |path: &str| {
         Some(PathService {

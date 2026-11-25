@@ -14,7 +14,7 @@
 > - **`HttpHookTokenValidator`** —— 把 token POST 到你自己的接口，
 >   **这是接入自有用户体系的入口**。
 >
-> 业务规则同理：`flare-core-server/crates/flare-im-hooks` 提供 9 个扩展点
+> 业务规则同理：`flare-im-core-server/crates/flare-im-hooks` 提供 9 个扩展点
 > （PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction /
 > ConversationLifecycle / ConversationMember / GetConversationParticipants）。
 >
@@ -117,7 +117,7 @@ use flare_grpc_proto::Message;      // 从 flare_proto 再导出的公共消息�
 
 | 想做什么 | 去哪里 |
 |---|---|
-| **五分钟跑起来** | [QUICKSTART](https://github.com/flare-im/flare-core-server/blob/main/docs/QUICKSTART.zh-CN.md) —— 起服务、手签 token、调通接口，**不需要自建用户体系** |
+| **五分钟跑起来** | [QUICKSTART](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.zh-CN.md) —— 起服务、手签 token、调通接口，**不需要自建用户体系** |
 | 接入自己的用户系统 | 实现 `TokenValidator`（`CoreJwtTokenValidator` 本地验签 / `HttpHookTokenValidator` 调你的接口） |
 | 加自己的业务规则 | `flare-im-hooks` 的 9 个扩展点：PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction / ConversationLifecycle / ConversationMember / GetConversationParticipants |
 | 做界面 | [`@flare-im/vue-ui`](https://www.npmjs.com/package/@flare-im/vue-ui) —— 107 个组件，四端一致的契约 |
@@ -132,11 +132,11 @@ use flare_grpc_proto::Message;      // 从 flare_proto 再导出的公共消息�
 
 咨询：`flare1522@163.com`
 
-> 边界划分与不变承诺见 [GOVERNANCE](https://github.com/flare-im/flare-core-server/blob/main/.github/GOVERNANCE.md)。
+> 边界划分与不变承诺见 [GOVERNANCE](https://github.com/flare-im/flare-im-core-server/blob/main/.github/GOVERNANCE.md)。
 > 简言之：**已开源的不会被收回，鉴权与 hooks 契约永远开源、不会为逼迫付费而阉割。**
 
 ## 协同变更
 
-先合入 [flare-protocol](https://github.com/flare-im/flare-protocol) 的线协议变更，再生成 gRPC 绑定并校验受影响的服务端和 SDK 调用方。
+先合入 [flare-im-protocol](https://github.com/flare-im/flare-im-protocol) 的线协议变更，再生成 gRPC 绑定并校验受影响的服务端和 SDK 调用方。
 
 共享 Rust 类型由 [`flare-proto`](crates/flare-proto) 独立发布。用 `python3 scripts/sync-common-proto.py --revision <commit>` 更新公共协议快照，CI 会按记录的源码提交校验。

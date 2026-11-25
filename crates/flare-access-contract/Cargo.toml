@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.94.0"
 license = "Apache-2.0"
 description = "Flare signed access, recovery, release and trust document contracts"
-repository = "https://github.com/flare-im/flare-protocol-grpc"
+repository = "https://github.com/flare-im/flare-im-protocol-grpc"
 
 [features]
 test-support = []

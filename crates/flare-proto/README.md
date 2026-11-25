@@ -107,20 +107,20 @@ Licensed under the [Apache License 2.0](LICENSE).
 
 | Goal | Start here |
 | --- | --- |
-| Start a Core messaging server | [Core quickstart](https://github.com/flare-im/flare-core-server/blob/main/docs/QUICKSTART.md) |
-| Connect your own identity provider | [Core authentication and token issuance](https://github.com/flare-im/flare-core-server/blob/main/docs/AUTH-TOKEN-ISSUANCE.md) |
-| Add business rules around messaging | [Core hook contract](https://github.com/flare-im/flare-core-server/blob/main/docs/HOOK-PLUGIN-CONTRACT.md) |
+| Start a Core messaging server | [Core quickstart](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.md) |
+| Connect your own identity provider | [Core authentication and token issuance](https://github.com/flare-im/flare-im-core-server/blob/main/docs/AUTH-TOKEN-ISSUANCE.md) |
+| Add business rules around messaging | [Core hook contract](https://github.com/flare-im/flare-im-core-server/blob/main/docs/HOOK-PLUGIN-CONTRACT.md) |
 | Build an IM interface | [Flare UI](https://github.com/flare-im/flare-im-design) |
 | Report a security issue | [Security policy](.github/SECURITY.md) |
 
 ## Identity and Social Features
 
-The open-source Core provides messaging infrastructure. You can connect your own identity and business logic through the Core authentication and hook contracts. Flare Social is maintained separately and provides accounts, contacts, group management, and moments. See the [Core governance policy](https://github.com/flare-im/flare-core-server/blob/main/.github/GOVERNANCE.md) for the open-source boundary.
+The open-source Core provides messaging infrastructure. You can connect your own identity and business logic through the Core authentication and hook contracts. Flare Social is maintained separately and provides accounts, contacts, group management, and moments. See the [Core governance policy](https://github.com/flare-im/flare-im-core-server/blob/main/.github/GOVERNANCE.md) for the open-source boundary.
 
 ## Plugin platform protocol
 
-The business-neutral `flare-plugin-protocol` crate lives in [flare-plugin-protocol](https://github.com/flare-im/flare-plugin-devkit/tree/dev/flare-plugin-protocol). Core, client SDKs and plugin hosts share its Manifest, publisher signatures, Registry, tenant grant and lifecycle contracts. It is independent of business plugin repositories and marketplace availability.
+The business-neutral `flare-plugin-protocol` crate lives in [flare-plugin-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-plugin-protocol). Core, client SDKs and plugin hosts share its Manifest, publisher signatures, Registry, tenant grant and lifecycle contracts. It is independent of business plugin repositories and marketplace availability.
 
 ## Compatibility
 
-Review wire changes with the server and SDK maintainers. Keep service RPC definitions in [flare-protocol-grpc](https://github.com/flare-im/flare-protocol-grpc) and coordinate releases when generated consumers change.
+Review wire changes with the server and SDK maintainers. Keep service RPC definitions in [flare-im-protocol-grpc](https://github.com/flare-im/flare-im-protocol-grpc) and coordinate releases when generated consumers change.

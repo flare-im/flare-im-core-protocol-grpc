@@ -17,7 +17,7 @@ def git(source, *args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT.parent / "flare-protocol")
+    parser.add_argument("--source", type=Path, default=ROOT.parent / "flare-im-protocol")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--revision", help="Git commit or tag to copy into the binding")
