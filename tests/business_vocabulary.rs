@@ -2,13 +2,6 @@
 
 use std::path::Path;
 
-/// Plugin-protocol names renamed in a later wave.
-const ALLOWED_TOKENS: [&str; 4] = [
-    "FLARE_PLUGIN_RESOURCE_SOCIAL_GROUP_URL",
-    "social_group_authority",
-    "social.group.member.read",
-    "SocialGroupMemberRead",
-];
 /// This gate.
 const ALLOWED_FILES: [&str; 1] = ["tests/business_vocabulary.rs"];
 
@@ -33,10 +26,7 @@ fn tracked_files_carry_no_business_vocabulary() {
             continue;
         };
         for (index, line) in String::from_utf8_lossy(&bytes).lines().enumerate() {
-            let stripped = ALLOWED_TOKENS
-                .iter()
-                .fold(line.to_string(), |text, token| text.replace(token, ""));
-            if stripped.to_lowercase().contains("social") {
+            if line.to_lowercase().contains("social") {
                 violations.push(format!("{file}:{}: {}", index + 1, line.trim()));
             }
         }
