@@ -133,7 +133,7 @@ Licensed under the [Apache License 2.0](LICENSE).
 | Build a UI | [`@flare-im/vue-ui`](https://www.npmjs.com/package/@flare-im/vue-ui) — 107 components, with a contract consistent across four platforms |
 | Report a security issue | [SECURITY.md](.github/SECURITY.md), **please do not open a public issue** |
 
-## When you need an account system and social features
+## When you need an account system and IM business features
 
 The open-source part is **communication infrastructure**. If what you need is a
 ready-made account system, friend relationships, group governance (roles /

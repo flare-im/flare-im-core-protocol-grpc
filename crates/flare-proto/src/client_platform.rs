@@ -4,7 +4,7 @@
 ///
 /// 别名与 flare-core 的 `DevicePlatform::from_str` 一致（`desktop`→`pc`，`mobile_web`→`h5`，
 /// `iphone`/`ipad`→`ios`，`harmony`/`openharmony`→`harmonyos`），另外把桌面操作系统名
-/// `windows`、`macos`、`linux` 也当作 `pc`。Core 的 CONNECT 门禁和 Social 的 HTTP 门禁都先过这一步，
+/// `windows`、`macos`、`linux` 也当作 `pc`。Core 的 CONNECT 门禁和业务层的 HTTP 门禁都先过这一步，
 /// 同一个客户端无论在哪边报哪种写法，判定都一样。认不出的返回 `None`。
 pub fn normalize_device_platform(device_platform: &str) -> Option<&'static str> {
     let platform = device_platform.trim().to_ascii_lowercase();
@@ -19,7 +19,7 @@ pub fn normalize_device_platform(device_platform: &str) -> Option<&'static str> 
     })
 }
 
-/// CONNECT 设备平台 → 发布清单平台段（Core 门禁、Social 门禁、引擎查更新共用这一处）。
+/// CONNECT 设备平台 → 发布清单平台段（Core 门禁、业务层门禁、引擎查更新共用这一处）。
 ///
 /// 设备平台先经 [`normalize_device_platform`] 归一。`flutter-` 分发标识将 Flutter 移动应用
 /// 与原生平台分开；桌面分发标识区分 Flutter Windows、Flutter macOS 和已有的桌面外壳。

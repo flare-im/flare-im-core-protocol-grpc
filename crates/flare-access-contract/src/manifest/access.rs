@@ -109,7 +109,7 @@ pub struct Services {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub core_api: Option<PathService>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub social_api: Option<PathService>,
+    pub im_api: Option<PathService>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub media: Option<PathService>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -121,7 +121,7 @@ impl Services {
         let entry = match kind {
             ServiceKind::ImWs => &self.im_ws,
             ServiceKind::CoreApi => &self.core_api,
-            ServiceKind::SocialApi => &self.social_api,
+            ServiceKind::ImApi => &self.im_api,
             ServiceKind::Media => &self.media,
             ServiceKind::Ping => &self.ping,
             ServiceKind::ImQuic => return None,

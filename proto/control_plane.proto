@@ -25,10 +25,10 @@ service TenantProjection {
   // queries and unsigned endpoint registration never create runtime grants.
   rpc UpsertPlugins(PluginsProjectionUpsert) returns (ProjectionAck);
   // 平台级角色权限包(员工角色 → 权限码、已吊销会话 jti、员工会话验签公钥集)。
-  // 只有 Social 投影接收端实现(供统一网关 admin 分区本地授权);核返回 UNIMPLEMENTED。
+  // 只有业务层投影接收端实现(供统一网关 admin 分区本地授权);核返回 UNIMPLEMENTED。
   // 令牌租户范围必须是 `*`;整份替换,按 version 幂等。
   rpc UpsertRoleBundle(RoleBundleProjectionUpsert) returns (ProjectionAck);
-  // 应用的接入/发布水位与构建策略,在 Core 与 Social 各落一份;整份替换,按 version 幂等。
+  // 应用的接入/发布水位与构建策略,在 Core 与业务层各落一份;整份替换,按 version 幂等。
   // Core 接受更高版本后,在同一事务里排队 flare.access / flare.release 租户通知。
   rpc UpsertClientPolicy(ClientPolicyUpsert) returns (ProjectionAck);
   rpc GetVersions(GetVersionsRequest) returns (ProjectionVersions);
@@ -100,7 +100,7 @@ message TenantProjectionUpsert {
   string name = 2;
   TenantStatus status = 3;
   TenantQuota quota = 4;
-  bytes settings_json = 5;  // 品牌/locale 等非开关设置;Social 只透传给公开 /features 快照
+  bytes settings_json = 5;  // 品牌/locale 等非开关设置;业务层只透传给公开 /features 快照
   uint64 version = 6;       // 控制面全局单调序列
   // 拥有该应用的控制面组织 id(纯数字,最长 20 字节);统一网关据此校验员工会话的组织作用域。
   // 数据面不解释它,也不以它做任何业务路由;缺省为空。

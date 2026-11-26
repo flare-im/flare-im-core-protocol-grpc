@@ -329,7 +329,7 @@
             }
           ]
         },
-        "socialApi": {
+        "imApi": {
           "anyOf": [
             {
               "$ref": "#/$defs/PathService"

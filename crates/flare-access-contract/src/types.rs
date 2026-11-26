@@ -74,7 +74,7 @@ pub enum ServiceKind {
     ImWs,
     ImQuic,
     CoreApi,
-    SocialApi,
+    ImApi,
     Media,
     Ping,
 }
@@ -84,7 +84,7 @@ impl ServiceKind {
         ServiceKind::ImWs,
         ServiceKind::ImQuic,
         ServiceKind::CoreApi,
-        ServiceKind::SocialApi,
+        ServiceKind::ImApi,
         ServiceKind::Media,
         ServiceKind::Ping,
     ];
@@ -95,7 +95,7 @@ impl ServiceKind {
             ServiceKind::ImWs => 0,
             ServiceKind::ImQuic => 1,
             ServiceKind::CoreApi => 2,
-            ServiceKind::SocialApi => 3,
+            ServiceKind::ImApi => 3,
             ServiceKind::Media => 4,
             ServiceKind::Ping => 5,
         }
@@ -106,7 +106,7 @@ impl ServiceKind {
             ServiceKind::ImWs => "imWs",
             ServiceKind::ImQuic => "imQuic",
             ServiceKind::CoreApi => "coreApi",
-            ServiceKind::SocialApi => "socialApi",
+            ServiceKind::ImApi => "imApi",
             ServiceKind::Media => "media",
             ServiceKind::Ping => "ping",
         }
@@ -120,7 +120,7 @@ impl ServiceKind {
 pub enum ServiceClass {
     Im,
     CoreApi,
-    SocialApi,
+    ImApi,
     Media,
 }
 
@@ -130,7 +130,7 @@ impl ServiceClass {
         match self {
             ServiceClass::Im => None,
             ServiceClass::CoreApi => Some(ServiceKind::CoreApi),
-            ServiceClass::SocialApi => Some(ServiceKind::SocialApi),
+            ServiceClass::ImApi => Some(ServiceKind::ImApi),
             ServiceClass::Media => Some(ServiceKind::Media),
         }
     }

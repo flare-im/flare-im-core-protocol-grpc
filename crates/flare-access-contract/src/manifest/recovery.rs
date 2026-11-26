@@ -70,7 +70,7 @@ fn standard_services() -> Services {
             host: None,
         }),
         core_api: path("/api"),
-        social_api: path("/social-api"),
+        im_api: path("/im-api"),
         media: path("/flare-media"),
         ping: path("/.well-known/flare/ping"),
     }

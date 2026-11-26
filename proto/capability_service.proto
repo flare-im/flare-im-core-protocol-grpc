@@ -34,7 +34,7 @@ service PluginHostBridge {
   rpc Call(GenericRequest) returns (GenericResponse);
 }
 
-// Trusted internal backend (Core -> Social). Requires a Cell-signed User context.
+// Trusted internal backend (Core -> business layer). Requires a Cell-signed User context.
 // This is deliberately distinct from the plugin-facing bridge audience.
 service PluginResourceBackend {
   rpc Call(GenericRequest) returns (GenericResponse);

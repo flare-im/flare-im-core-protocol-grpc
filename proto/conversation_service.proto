@@ -536,7 +536,7 @@ message DeleteConversationRequest {
 /// 纪元围栏（`before_epoch > 0`）：消息 attributes 里 `epoch_attribute` 的值是非负整数时，
 /// 只按它判定——严格小于 `before_epoch` 才删，与 created_at 无关，不依赖任何时钟；
 /// 没有该属性（或值不是非负整数）的消息回落到 `before_ms` 时间边界。纪元由业务方在
-/// PreSend 放行时写进消息 attributes（例如 Social 的好友纪元）。此时事件不再按时间删：
+/// PreSend 放行时写进消息 attributes（例如业务层的好友纪元）。此时事件不再按时间删：
 /// 只删被删消息所在 seq 上的事件，以及 seq 小于剩余最早消息的非消息事件（会话里不剩
 /// 消息时为全部非消息事件）。老服务端忽略这两个字段，按 `before_ms` 时间边界执行。
 message PurgeConversationHistoryRequest {

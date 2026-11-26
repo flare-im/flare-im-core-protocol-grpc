@@ -216,7 +216,7 @@ fn manifest_payload(serial: u64) -> Value {
                         "imWs": { "path": "/ws" },
                         "imQuic": { "port": 443 },
                         "coreApi": { "path": "/api" },
-                        "socialApi": { "path": "/social-api" },
+                        "imApi": { "path": "/im-api" },
                         "media": { "path": "/flare-media" },
                         "ping": { "path": "/.well-known/flare/ping" }
                     }
