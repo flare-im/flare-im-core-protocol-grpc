@@ -169,7 +169,7 @@ message CredentialsProjectionUpsert {
   repeated CredentialKey keys = 3;
 }
 
-// JSON is the canonical flare-plugin-protocol PluginRuntimeSnapshot. Receivers
+// JSON is the canonical flare-im-plugin-protocol PluginRuntimeSnapshot. Receivers
 // enforce the exact app/version binding, 2 MiB bound, lease, manifest digests,
 // deployment bindings and permission subsets before an atomic replacement.
 message PluginsProjectionUpsert {

@@ -119,7 +119,7 @@ The open-source Core provides messaging infrastructure. You can connect your own
 
 ## Plugin platform protocol
 
-The business-neutral `flare-plugin-protocol` crate lives in [flare-plugin-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-plugin-protocol). Core, client SDKs and plugin hosts share its Manifest, publisher signatures, Registry, tenant grant and lifecycle contracts. It is independent of business plugin repositories and marketplace availability.
+The business-neutral `flare-im-plugin-protocol` crate lives in [flare-im-plugin-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-im-plugin-protocol). Core, client SDKs and plugin hosts share its Manifest, publisher signatures, Registry, tenant grant and lifecycle contracts. It is independent of business plugin repositories and marketplace availability.
 
 ## Compatibility
 
