@@ -474,7 +474,7 @@ message CreateConversationRequest {
   // Caller-chosen business key of the conversation (at most 128 printable bytes), scoped by the
   // signed tenant. The same key always yields the same Core conversation: the first call creates
   // it, later calls return it and add any missing participants. Only a trusted integration
-  // principal (Cell-signed Service actor in FLARE_TRUSTED_INTEGRATION_PRINCIPALS) may set it, and
+  // principal (Cell-signed Service actor in FLARE_CORE_TRUSTED_INTEGRATION_PRINCIPALS) may set it, and
   // only for GROUP, SYSTEM and CUSTOMER conversations (single chats are keyed by their two users,
   // channels and broadcasts by channel_id). Not combinable with attributes["conversation_id"].
   string external_key = 9;

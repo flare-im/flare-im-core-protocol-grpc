@@ -60,7 +60,7 @@ service TenantNoticeService {
 // Realtime wake-up for a business integration: a non-durable `DataPacket.capability` to the online
 // connections of a user list or of a conversation's members. Never stored, never pushed offline;
 // an offline recipient simply does not get it. Callers: a Cell-signed `Service` context
-// (`x-flare-ctx`) whose actor is listed in `FLARE_TRUSTED_INTEGRATION_PRINCIPALS`; the tenant comes
+// (`x-flare-ctx`) whose actor is listed in `FLARE_CORE_TRUSTED_INTEGRATION_PRINCIPALS`; the tenant comes
 // from the signature only. Audiences above 1000 users are refused (FAILED_PRECONDITION for a
 // conversation): wake a large audience with a stored message instead.
 service RealtimeService {
