@@ -202,7 +202,7 @@ message AppCardAction {
 // 通用应用卡片：投票、任务、日程、公告、小程序等业务卡片均走此结构或 CustomContent。
 message AppCardContent {
   string app_id = 1;
-  string card_type = 2;  // namespaced type, e.g. social.poll | workflow.task
+  string card_type = 2;  // namespaced type, e.g. im.poll | workflow.task
   string title = 3;
   string subtitle = 4;
   string summary = 5;
@@ -245,7 +245,7 @@ message SystemContent {
 message NotificationContent {
   string title = 1;
   string body = 2;
-  string notification_type = 3;  // 业务路由键，Social 域以 social. 开头
+  string notification_type = 3;  // 业务路由键，IM 业务域以 im. 开头
   map<string, string> attributes = 4;
   repeated string target_user_ids = 10;  // 定向推送
   string target_role_id = 11;

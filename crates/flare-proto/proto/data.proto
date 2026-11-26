@@ -24,7 +24,7 @@ message CapabilityPacket {
 // 租户配置变更通知：某个租户（tenant_wide 时为全部租户）的某个配置 topic 前进到 version。
 // Core 只校验格式并保证每个 (租户, topic) 的版本单调，不解释 topic；客户端据此重新读取对应配置。
 message TenantNotice {
-  string topic = 1;      // 小写点分，如 flare.plugin.catalog / social.features
+  string topic = 1;      // 小写点分，如 flare.plugin.catalog / im.features
   uint64 version = 2;    // 该 topic 的版本，单调递增
   uint32 spread_ms = 3;  // 客户端在 [0, spread_ms] 内随机延迟后再读，避免同一时刻回源
   bool tenant_wide = 4;  // 平台级变更：发给全部租户的连接

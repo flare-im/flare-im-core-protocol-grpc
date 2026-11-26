@@ -9,13 +9,8 @@ const ALLOWED_TOKENS: [&str; 4] = [
     "social.group.member.read",
     "SocialGroupMemberRead",
 ];
-/// This gate, and the pinned snapshot vendored from flare-im-protocol (fixed upstream, then
-/// re-synced with scripts/sync-common-proto.py).
-const ALLOWED_FILES: [&str; 3] = [
-    "tests/business_vocabulary.rs",
-    "crates/flare-proto/proto/data.proto",
-    "crates/flare-proto/proto/message_content.proto",
-];
+/// This gate.
+const ALLOWED_FILES: [&str; 1] = ["tests/business_vocabulary.rs"];
 
 #[test]
 fn tracked_files_carry_no_business_vocabulary() {
