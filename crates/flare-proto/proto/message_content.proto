@@ -257,7 +257,7 @@ message NotificationContent {
 }
 
 message CustomContent {
-  string type = 1;  // 业务类型：red_packet | transfer | check_in | vote | approval | ...
+  string type = 1;  // 业务类型：由业务方定义的稳定标识（如 `plugin.<id>.<kind>`），Core 不解释
   bytes payload = 2;  // 业务序列化载荷（JSON 或 protobuf）
   string description = 3;  // 可选展示摘要（会话列表/搜索）
   map<string, string> attributes = 4;
