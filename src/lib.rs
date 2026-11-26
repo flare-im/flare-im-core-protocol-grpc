@@ -253,6 +253,7 @@ pub fn ensure_conversation_request(
         attributes,
         visibility: 0, // SessionVisibility::Private
         channel_id,
+        external_key: String::new(),
     }
 }
 

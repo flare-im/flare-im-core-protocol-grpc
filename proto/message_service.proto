@@ -40,6 +40,17 @@ service MessageSendService {
   rpc SendCustomData(SendCustomDataRequest) returns (SendCustomDataResponse);  // 上行 CustomData（↔ RouteData）
 }
 
+// NotificationService: a notice to user inboxes (`inbox:<user_id>`), the channel for notices that
+// have no conversation. Each recipient gets one Notification message from `sender_id`, delivered
+// to its online connections and handed to offline push by the notice's show_badge / play_sound;
+// it takes no seq of a real conversation, never enters the conversation list and is not kept for
+// sync (`persistent` and `show_in_list` are forced to false). Callers: a Cell-signed `Service`
+// context (`x-flare-ctx`) whose actor is listed in `FLARE_TRUSTED_INTEGRATION_PRINCIPALS`; the
+// tenant comes from the signature only. No user PreSend runs.
+service NotificationService {
+  rpc SendNotification(SendNotificationRequest) returns (SendNotificationResponse);
+}
+
 // MessageEventService：上行操作事件入口，由 orchestrator 持有事件编排职责
 service MessageEventService {
   rpc ExecuteEvent(ExecuteEventRequest) returns (google.protobuf.Empty);  // 上行操作事件（↔ RouteEvent）
@@ -100,6 +111,26 @@ message FailedMessage {
   string message_id = 1;  // 消息 ID（若已生成）
   int32 code = 2;  // 错误码
   string error_message = 3;  // 错误描述
+}
+
+message SendNotificationRequest {
+  repeated string user_ids = 1;  // 1..=1000 recipients; blanks and duplicates are dropped
+  string sender_id = 2;          // the notice's sender; empty: the signed service actor
+  flare.common.v1.NotificationContent notification = 3;  // title, body, notification_type, attributes, show_badge, play_sound
+  // Retry key: the same key re-sent to the same inbox folds into the first message. Empty: a new
+  // notice on every call.
+  string idempotency_key = 4;
+}
+
+message SendNotificationResponse {
+  repeated NotificationDelivery deliveries = 1;  // one per recipient, in request order
+}
+
+message NotificationDelivery {
+  string user_id = 1;
+  string message_id = 2;     // set when accepted
+  int32 code = 3;            // 0 when accepted
+  string error_message = 4;
 }
 
 // 发送系统消息请求

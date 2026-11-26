@@ -57,6 +57,38 @@ service TenantNoticeService {
   rpc Publish(PublishTenantNoticeRequest) returns (PublishTenantNoticeResponse);
 }
 
+// Realtime wake-up for a business integration: a non-durable `DataPacket.capability` to the online
+// connections of a user list or of a conversation's members. Never stored, never pushed offline;
+// an offline recipient simply does not get it. Callers: a Cell-signed `Service` context
+// (`x-flare-ctx`) whose actor is listed in `FLARE_TRUSTED_INTEGRATION_PRINCIPALS`; the tenant comes
+// from the signature only. Audiences above 1000 users are refused (FAILED_PRECONDITION for a
+// conversation): wake a large audience with a stored message instead.
+service RealtimeService {
+  rpc Deliver(DeliverRealtimeRequest) returns (DeliverRealtimeResponse);
+}
+
+message DeliverRealtimeRequest {
+  oneof audience {
+    RealtimeUsers users = 1;   // 1..=1000 unique user ids
+    string conversation_id = 2; // its active members, at most 1000
+  }
+  // Delivered as CapabilityPacket.capability_id: lowercase `[a-z][a-z0-9._-]*`, at most 64 bytes;
+  // `flare.` is reserved for Core and its plugins.
+  string namespace = 3;
+  string packet_type = 4;  // CapabilityPacket.packet_type, same syntax, at most 64 bytes
+  bytes payload = 5;       // opaque to Core, at most 6 KiB
+  uint32 ttl_ms = 6;       // 1..=120000: a packet still queued after this is dropped
+}
+
+message RealtimeUsers {
+  repeated string user_ids = 1;
+}
+
+message DeliverRealtimeResponse {
+  string delivery_id = 1;       // CapabilityPacket.correlation_id and attributes["delivery_id"]
+  uint32 recipient_count = 2;   // users the packet was handed to (online or not)
+}
+
 message PublishTenantNoticeRequest {
   string topic = 1;    // 小写点分，最长 64 字节
   uint64 version = 2;  // 大于 0

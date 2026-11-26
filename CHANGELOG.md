@@ -7,6 +7,16 @@
 
 ### 新增
 
+- `capability_service.proto`：新服务 `RealtimeService.Deliver(DeliverRealtimeRequest) ->
+  DeliverRealtimeResponse`，受信业务集成把非持久的 `DataPacket.capability` 发给一组用户
+  （1..=1000）或某会话的在籍成员（最多 1000）的在线连接；`namespace` 即 `capability_id`。
+- `message_service.proto`：新服务 `NotificationService.SendNotification(SendNotificationRequest)
+  -> SendNotificationResponse`，受信业务集成给 1..=1000 个用户收件箱 `inbox:<user_id>` 各发一条
+  Notification，逐个收件人回 `NotificationDelivery`。
+- `conversation_service.proto`：`CreateConversationRequest.external_key`(9)，受信业务集成按业务键
+  幂等建会话或取会话（GROUP / SYSTEM / CUSTOMER）。构造 `CreateConversationRequest` 字面量的代码
+  需要补上该字段。
+
 - `control_plane.proto`:`ClientBuildStats.GetConnectionBuilds(GetConnectionBuildsRequest)
   -> ConnectionBuilds`,平台读应用在各接入网关上的（平台，构建）在线连接数。只有核实现。
 
