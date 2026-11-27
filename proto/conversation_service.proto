@@ -558,10 +558,13 @@ message PurgeConversationHistoryResponse {
   uint64 max_purged_seq = 2;  // 被删消息中最大的会话 seq；没删任何消息时为 0
 }
 
-// Service-only visibility cutoff. The server snapshots the persisted message high-water mark.
-// The conversation and later messages remain visible. Storage retention is unchanged.
+// Service-only visibility cutoff through the caller's seq. Messages after `through_seq` stay visible,
+// so ones that arrive between the caller's decision and this call are kept. The cutoff only moves
+// forward and never passes the persisted high-water mark; replaying the same call is a no-op.
+// The conversation stays. Storage retention is unchanged.
 message ClearConversationHistoryRequest {
   string conversation_id = 1;
+  uint64 through_seq = 2;  // 清到这个会话 seq（含）；必须 ≥ 1，0 是参数错误
 }
 
 message ClearConversationHistoryResponse {

@@ -16,6 +16,9 @@
 - `conversation_service.proto`：`CreateConversationRequest.external_key`(9)，受信业务集成按业务键
   幂等建会话或取会话（GROUP / SYSTEM / CUSTOMER）。构造 `CreateConversationRequest` 字面量的代码
   需要补上该字段。
+- `conversation_service.proto`：`ClearConversationHistoryRequest.through_seq`(2)，清到调用方给定的
+  会话 seq（含，必须 ≥ 1），不再清到服务端当前最大 seq；水位只前进、不越过已持久化最大 seq，重放无副作用。
+  构造 `ClearConversationHistoryRequest` 字面量的代码需要补上该字段。
 
 - `control_plane.proto`:`ClientBuildStats.GetConnectionBuilds(GetConnectionBuildsRequest)
   -> ConnectionBuilds`,平台读应用在各接入网关上的（平台，构建）在线连接数。只有核实现。
