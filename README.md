@@ -16,7 +16,7 @@ English · [Simplified Chinese](README.zh-CN.md)
 > - **`HttpHookTokenValidator`** — POSTs the token to your own endpoint;
 >   **this is the entry point for integrating your own user system**.
 >
-> Business rules work the same way: `flare-im-core-server/crates/flare-im-hooks`
+> Business rules work the same way: `flare-im-core-server/crates/flare-im-core-hooks`
 > provides 9 extension points (PreSend / PostSend / Delivery / Recall /
 > MessageRead / MessageReaction / ConversationLifecycle / ConversationMember /
 > GetConversationParticipants).
@@ -129,7 +129,7 @@ Licensed under the [Apache License 2.0](LICENSE).
 |---|---|
 | **Get it running in five minutes** | [QUICKSTART](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.md) — start the services, hand-sign a token, and call the APIs, **without building your own user system** |
 | Integrate your own user system | Implement `TokenValidator` (`CoreJwtTokenValidator` for local signature verification / `HttpHookTokenValidator` to call your own endpoint) |
-| Add your own business rules | The 9 extension points of `flare-im-hooks`: PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction / ConversationLifecycle / ConversationMember / GetConversationParticipants |
+| Add your own business rules | The 9 extension points of `flare-im-core-hooks`: PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction / ConversationLifecycle / ConversationMember / GetConversationParticipants |
 | Build a UI | [`@flare-im/vue-ui`](https://www.npmjs.com/package/@flare-im/vue-ui) — 107 components, with a contract consistent across four platforms |
 | Report a security issue | [SECURITY.md](.github/SECURITY.md), **please do not open a public issue** |
 
