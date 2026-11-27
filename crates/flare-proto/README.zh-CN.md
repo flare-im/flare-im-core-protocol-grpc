@@ -110,7 +110,7 @@ let page = pagination_first(20);
 |-------|------|
 | `flare-proto` | 通用 protobuf 模型类型与辅助工具。 |
 | `flare-grpc-proto` | gRPC 服务定义与 tonic 生成的桩。 |
-| `flare-server-core` | 服务端运行时、传输、消息、鉴权与遥测基础设施。 |
+| `flare-im-server-runtime` | 服务端运行时、传输、消息、鉴权与遥测基础设施。 |
 
 ## 许可证
 

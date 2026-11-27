@@ -97,7 +97,7 @@ included in the published package. Update them only with
 |-------|---------|
 | `flare-proto` | Common protobuf model types and helpers. |
 | `flare-grpc-proto` | gRPC service definitions and tonic-generated stubs. |
-| `flare-server-core` | Server-side runtime, transport, messaging, auth, and telemetry infrastructure. |
+| `flare-im-server-runtime` | Server-side runtime, transport, messaging, auth, and telemetry infrastructure. |
 
 ## License
 

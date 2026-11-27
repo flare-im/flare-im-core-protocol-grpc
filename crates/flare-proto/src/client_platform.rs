@@ -2,7 +2,7 @@
 
 /// 把设备平台的各种写法归一成 CONNECT 词汇：`web`、`h5`、`pc`、`android`、`ios`、`harmonyos`。
 ///
-/// 别名与 flare-core 的 `DevicePlatform::from_str` 一致（`desktop`→`pc`，`mobile_web`→`h5`，
+/// 别名与 flare-im-transport 的 `DevicePlatform::from_str` 一致（`desktop`→`pc`，`mobile_web`→`h5`，
 /// `iphone`/`ipad`→`ios`，`harmony`/`openharmony`→`harmonyos`），另外把桌面操作系统名
 /// `windows`、`macos`、`linux` 也当作 `pc`。Core 的 CONNECT 门禁和业务层的 HTTP 门禁都先过这一步，
 /// 同一个客户端无论在哪边报哪种写法，判定都一样。认不出的返回 `None`。
