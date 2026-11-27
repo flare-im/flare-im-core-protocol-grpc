@@ -86,8 +86,10 @@ let page = pagination_first(20);
 
 The package uses `prost-build` and a vendored `protoc` binary during builds, so
 users do not need to install a system protobuf compiler just to consume the
-crate. The `.proto` files remain the source of truth and are included in the
-published package.
+crate. The `.proto` files under `generated/proto` are a generated snapshot of
+`flare-im-protocol` at `proto-source-revision` (the source of truth); they are
+included in the published package. Update them only with
+`scripts/sync-common-proto.py --revision <commit>`; CI runs `--check`.
 
 ## Related Crates
 

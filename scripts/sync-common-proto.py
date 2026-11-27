@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Copy or check the public proto snapshot bundled in flare-proto."""
+"""Copy or check the public proto snapshot bundled in flare-proto.
+
+The snapshot under crates/flare-proto/generated/proto is generated from flare-im-protocol at the
+pinned revision; never edit it by hand. --check is the CI gate.
+"""
 
 import argparse
 from pathlib import Path
@@ -7,7 +11,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 BINDINGS = ROOT / "crates/flare-proto"
-SNAPSHOT = BINDINGS / "proto"
+SNAPSHOT = BINDINGS / "generated/proto"
 PIN = BINDINGS / "proto-source-revision"
 
 

@@ -60,7 +60,7 @@ flare-grpc-proto/
 - `storage_service.proto`
 - `sync_service.proto`
 
-基础类型的 `import` 由 **`crates/flare-proto/proto`** 中的固定快照提供；编译时 include 路径为「基础目录优先，再本目录」，以减少同名 import 歧义。
+基础类型的 `import` 由 **`crates/flare-proto/generated/proto`** 中的固定快照提供；编译时 include 路径为「基础目录优先，再本目录」，以减少同名 import 歧义。
 
 ## 依赖
 
@@ -75,7 +75,7 @@ flare-grpc-proto/
 cargo build -p flare-grpc-proto
 ```
 
-修改任意 `proto/*.proto` 或 `crates/flare-proto/proto` 的固定快照后，重新构建即可触发 `build.rs` 重新生成代码。
+修改任意 `proto/*.proto` 或 `crates/flare-proto/generated/proto` 的固定快照后，重新构建即可触发 `build.rs` 重新生成代码。
 
 ## 打包
 

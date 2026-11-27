@@ -1,5 +1,5 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let proto_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("proto");
+    let proto_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("generated/proto");
     println!("cargo:proto_path={}", proto_path.display());
     println!("cargo:metadata=proto_path={}", proto_path.display());
 
@@ -48,26 +48,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 const PROTO_FILES: &[&str] = &[
-    "proto/errors.proto",
-    "proto/enums.proto",
-    "proto/metadata.proto",
-    "proto/message_content.proto",
-    "proto/message.proto",
-    "proto/models.proto",
-    "proto/event.proto",
-    "proto/event_bus_envelope.proto",
-    "proto/ack.proto",
-    "proto/conversation.proto",
-    "proto/sync.proto",
-    "proto/topic_envelope.proto",
-    "proto/data.proto",
-    "proto/notification.proto",
-    "proto/whitepaper_schema.proto",
+    "generated/proto/errors.proto",
+    "generated/proto/enums.proto",
+    "generated/proto/metadata.proto",
+    "generated/proto/message_content.proto",
+    "generated/proto/message.proto",
+    "generated/proto/models.proto",
+    "generated/proto/event.proto",
+    "generated/proto/event_bus_envelope.proto",
+    "generated/proto/ack.proto",
+    "generated/proto/conversation.proto",
+    "generated/proto/sync.proto",
+    "generated/proto/topic_envelope.proto",
+    "generated/proto/data.proto",
+    "generated/proto/notification.proto",
+    "generated/proto/whitepaper_schema.proto",
 ];
 
 fn compile_protos() -> Result<(), Box<dyn std::error::Error>> {
     let mut cfg = prost_build::Config::new();
 
-    cfg.compile_protos(PROTO_FILES, &["proto"])?;
+    cfg.compile_protos(PROTO_FILES, &["generated/proto"])?;
     Ok(())
 }

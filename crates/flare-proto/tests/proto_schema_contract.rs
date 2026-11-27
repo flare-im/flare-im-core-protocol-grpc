@@ -9,7 +9,7 @@ use std::path::Path;
 /// 防事故的护栏，方向正好反了（见 event.proto MessageEditEvent 的 reserved 3）。
 #[test]
 fn proto_contract_uses_int64_instants_and_no_timestamp_well_known_type() {
-    let proto_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("proto");
+    let proto_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("generated/proto");
     let mut violations = Vec::new();
 
     for entry in fs::read_dir(&proto_dir).expect("read proto directory") {
@@ -46,7 +46,7 @@ fn proto_contract_uses_int64_instants_and_no_timestamp_well_known_type() {
 
 #[test]
 fn common_proto_uses_oneof_as_the_only_top_level_discriminator() {
-    let proto_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("proto");
+    let proto_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("generated/proto");
     let mut violations = Vec::new();
 
     let banned_files = ["call_signal.proto"];
@@ -88,7 +88,7 @@ fn common_proto_uses_oneof_as_the_only_top_level_discriminator() {
 
 #[test]
 fn common_proto_uses_consistent_extension_and_result_field_names() {
-    let proto_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("proto");
+    let proto_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("generated/proto");
     let mut violations = Vec::new();
 
     for entry in fs::read_dir(&proto_dir).expect("read proto directory") {

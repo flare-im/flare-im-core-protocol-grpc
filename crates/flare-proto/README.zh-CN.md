@@ -100,8 +100,9 @@ let page = pagination_first(20);
 ## 构建行为
 
 该包在构建期间使用 `prost-build` 和一个内置（vendored）的 `protoc` 二进制文件，
-因此使用者无需为了消费该 crate 而安装系统级的 protobuf 编译器。`.proto` 文件
-仍是唯一真源，并包含在已发布的包中。
+因此使用者无需为了消费该 crate 而安装系统级的 protobuf 编译器。`generated/proto` 下的 `.proto` 文件
+是 `flare-im-protocol`（真源）在 `proto-source-revision` 处的生成快照，随包发布；只能用
+`scripts/sync-common-proto.py --revision <commit>` 更新，CI 跑 `--check`。
 
 ## 相关 Crate
 

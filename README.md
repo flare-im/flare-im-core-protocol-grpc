@@ -67,7 +67,7 @@ The files currently compiled by `build.rs` (order matters for dependency resolut
 - `storage_service.proto`
 - `sync_service.proto`
 
-The `import` statements for base types use the pinned **`crates/flare-proto/proto`** snapshot;
+The `import` statements for base types use the pinned **`crates/flare-proto/generated/proto`** snapshot;
 at compile time the include path is "base directory first, then this directory",
 to reduce ambiguity over identically named imports.
 
@@ -84,7 +84,7 @@ to reduce ambiguity over identically named imports.
 cargo build -p flare-grpc-proto
 ```
 
-After modifying any `proto/*.proto` or the pinned snapshot under `crates/flare-proto/proto`, rebuilding will trigger `build.rs` to regenerate the code.
+After modifying any `proto/*.proto` or the pinned snapshot under `crates/flare-proto/generated/proto`, rebuilding will trigger `build.rs` to regenerate the code.
 
 ## Packaging
 
