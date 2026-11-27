@@ -20,23 +20,23 @@ service CapabilityService {
   rpc Administer(GenericRequest) returns (GenericResponse);
 }
 
-service HookPlugin {
+service HookPluginService {
   rpc Call(GenericRequest) returns (GenericResponse);
 }
 
-service ExtensionPlugin {
+service ExtensionPluginService {
   rpc Call(GenericRequest) returns (GenericResponse);
 }
 
 // Plugin callbacks use the dedicated invocation ticket, never a user/Cell token.
 // Hosted on the existing Capability listener; not a new gateway or service process.
-service PluginHostBridge {
+service PluginHostBridgeService {
   rpc Call(GenericRequest) returns (GenericResponse);
 }
 
 // Trusted internal backend (Core -> business layer). Requires a Cell-signed User context.
 // This is deliberately distinct from the plugin-facing bridge audience.
-service PluginResourceBackend {
+service PluginResourceBackendService {
   rpc Call(GenericRequest) returns (GenericResponse);
 }
 
@@ -565,7 +565,7 @@ message QueryHookExecutionsResponse {
 // gRPC listener; not another gateway/control microservice. Inspect is public
 // metadata only. ApplyTenant requires a short platform-worker control assertion
 // whose audience binds the deployment and whose tenant binds app_id.
-service PluginRuntime {
+service PluginRuntimeService {
   rpc Inspect(PluginRuntimeInspectRequest) returns (PluginRuntimeInspectResponse);
   rpc ApplyTenant(PluginTenantState) returns (PluginTenantStateAck);
 }

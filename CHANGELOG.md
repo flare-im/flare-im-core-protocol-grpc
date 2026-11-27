@@ -3,6 +3,19 @@
 本文件只记录**已发布到 crates.io 的版本**。版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 2.4.0 — 未发布
+
+### 破坏性变更
+
+- gRPC service 统一以 `Service` 结尾，wire 上的全限定方法名随之改变，客户端与服务端须同时升级：
+  `flare.access_gateway.v1.AccessGateway` → `AccessGatewayService`；
+  `flare.capability.v1.HookPlugin` / `ExtensionPlugin` / `PluginHostBridge` / `PluginResourceBackend` /
+  `PluginRuntime` → `HookPluginService` / `ExtensionPluginService` / `PluginHostBridgeService` /
+  `PluginResourceBackendService` / `PluginRuntimeService`；
+  `flare.control.v1.TenantProjection` / `ClientBuildStats` → `TenantProjectionService` / `ClientBuildStatsService`。
+  生成的 Rust 模块与类型同步改名（如 `extension_plugin_server::ExtensionPlugin` →
+  `extension_plugin_service_server::ExtensionPluginService`，`HookPluginClient` → `HookPluginServiceClient`）。
+
 ## 2.3.0 — 未发布
 
 ### 新增

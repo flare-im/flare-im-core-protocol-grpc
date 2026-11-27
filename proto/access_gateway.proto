@@ -65,7 +65,7 @@ message UserPushResult {
 // 服务定义
 // ----------------------------------------------------------------------------
 
-service AccessGateway {
+service AccessGatewayService {
   // 推送单条或批量消息（common.Message）
   rpc PushMessage(PushMessageRequest) returns (PushResponse);
   // 推送领域事件（common.Event，如已读、撤回、会话更新等）
