@@ -3,7 +3,7 @@
 //! 三个服务都是新增的独立服务；已有服务的方法集合不变，由各实现方继续编译来保证。
 
 use flare_grpc_proto::capability::{
-    GetAppRuntimeResponse, ListAppCapabilitySwitchesResponse, AppCapabilitySwitch,
+    AppCapabilitySwitch, GetAppRuntimeResponse, ListAppCapabilitySwitchesResponse,
     capability_admin_service_server,
 };
 use flare_grpc_proto::control::AppStatus;

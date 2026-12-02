@@ -56,7 +56,7 @@ pub use response::pack_any;
 
 // Metadata convenience builders used by business layers.
 pub use metadata_builder::{
-    actor_service, actor_system, actor_app_admin, actor_user, actor_with_attributes,
+    actor_app_admin, actor_service, actor_system, actor_user, actor_with_attributes,
     actor_with_roles, audit_context, device_context, device_with_priority_critical,
     device_with_priority_high, device_with_priority_low, filter_contains, filter_eq, filter_ge,
     filter_gt, filter_in, filter_le, filter_lt, filter_ne, filter_not_in, pagination,
