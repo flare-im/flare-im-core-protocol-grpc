@@ -597,8 +597,8 @@ message PluginAppState {
   // Normal preparation validates plugin configuration before installation ACK.
   // An authenticated emergency deny may bypass business validation, never enable.
   bool validate_configuration = 10;
-  // Immutable app owner resolved by Catalog and covered by the control worker's signature.
-  string organization_id = 11;
+  // Immutable owning tenant resolved by Catalog and covered by the control worker's signature.
+  string tenant_id = 11;
   // Same platform-approved grant projected to the deployment for explicitly
   // authenticated workload reads. Empty projections deny these new reads;
   // existing ticket-based user/staff invocations remain separately admitted.

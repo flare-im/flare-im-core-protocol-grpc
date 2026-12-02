@@ -31,6 +31,8 @@
   - `flare.online.v1`：`KickTenant(KickTenantRequest) -> KickTenantResponse` → `KickApp(KickAppRequest) -> KickAppResponse`，
     `expected_tenant_version` → `expected_app_version`。
   - `flare.media.v1`：`FileInfo.tenant` → `app`；其余 `tenant_id` → `app_id`（media、push、storage）。
+- 后台组织改称租户：`AppProjectionUpsert.organization_id`(7) 与 `PluginAppState.organization_id`(11) →
+  `tenant_id`；`RoleGrant.scope_type` 的 `"org"` → `"tenant"`。
 
 ## 2.3.0 — 未发布
 

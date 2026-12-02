@@ -14,7 +14,7 @@ option go_package = "github.com/flare-labs/flare/proto/control/v1;controlv1";
 // 核只有能力开关(CapabilityService.SetAppCapabilitySwitch),不消费功能开关投影:
 // 核对 UpsertFeatureFlags 返回 UNIMPLEMENTED。
 //
-// app_id 是数据面通用的应用 ID(默认应用 "0");拥有应用的后台组织只以 organization_id 出现在
+// app_id 是数据面通用的应用 ID(默认应用 "0");拥有应用的后台租户只以 tenant_id 出现在
 // AppProjectionUpsert 里。`*` 只用于功能开关的平台级默认行,应用投影不允许 `*`。
 
 service AppProjectionService {
@@ -102,9 +102,9 @@ message AppProjectionUpsert {
   AppQuota quota = 4;
   bytes settings_json = 5;  // 品牌/locale 等非开关设置;业务层只透传给公开 /features 快照
   uint64 version = 6;       // 控制面全局单调序列
-  // 拥有该应用的控制面组织 id(纯数字,最长 20 字节);统一网关据此校验员工会话的组织作用域。
+  // 拥有该应用的后台租户 id(纯数字,最长 20 字节);统一网关据此校验员工会话的租户作用域。
   // 数据面不解释它,也不以它做任何业务路由;缺省为空。
-  string organization_id = 7;
+  string tenant_id = 7;
 }
 
 // ----------------------------------------------------------------------------
@@ -159,7 +159,7 @@ message CredentialKey {
 
 // 全应用快照，事务中原子替换并保留版本水位；空keys是合法的全部撤销。
 // 控制面通常仅投递仍可能使用的Key；缺失Key必须拒绝，不回查Control或旧凭据。
-// app_id是永久运行应用标识，不是Organization主键，也不是假Environment。
+// app_id是永久运行应用标识，不是后台Tenant主键，也不是假Environment。
 // 接收器必须验证签名worker、精确应用范围、非零单调版本、绑定、重复key_id、
 // mode、材料长度、作用域和CIDR；默认最大1024项。旧/同版本不改变数据。
 // 不得将此消息或其Debug输出到普通日志；没有token、secret或pepper字段。
@@ -186,8 +186,8 @@ message PluginsProjectionUpsert {
 // 控制面在线)。
 message RoleGrant {
   string role_id = 1;             // 控制面角色主键;平台虚拟角色为 "platform:super_admin"
-  string scope_type = 2;          // "platform" | "org"
-  string scope_id = 3;            // scope_type=org 时为组织 id;platform 为空
+  string scope_type = 2;          // "platform" | "tenant"
+  string scope_id = 3;            // scope_type=tenant 时为租户 id;platform 为空
   string code = 4;                // 角色码,如 im_admin / im_operator / super_admin
   repeated string permissions = 5; // 权限码集合,去重、升序;最多 1024 个
 }
