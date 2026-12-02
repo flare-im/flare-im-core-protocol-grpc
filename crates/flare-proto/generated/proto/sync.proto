@@ -188,7 +188,7 @@ message Sync {
     ConversationsSync conversations = 22;
     ConversationParticipantsSync conversation_participants = 23;
     ConversationUserSettingsSync conversation_user_settings = 24;
-    // 显式建群：客户端在 get_group_by_user_ids 时一次性把成员表交给服务端建群，
+    // 显式建群：客户端在 get_or_create_group_by_user_ids 时一次性把成员表交给服务端建群，
     // 之后消息不再携带整张成员表（避免超大群建群首条消息超 NATS 单消息上限）。
     EnsureConversationSync ensure_conversation = 25;
     // 当前用户的用户级通知设置（勿扰时段、通知预览、多端提示策略）：部分更新与读取。

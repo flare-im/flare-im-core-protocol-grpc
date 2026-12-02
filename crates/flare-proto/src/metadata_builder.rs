@@ -50,10 +50,10 @@ pub fn actor_system(actor_id: impl Into<String>) -> ActorContext {
 
 /// 租户管理员操作者
 #[inline]
-pub fn actor_tenant_admin(actor_id: impl Into<String>) -> ActorContext {
+pub fn actor_app_admin(actor_id: impl Into<String>) -> ActorContext {
     ActorContext {
         actor_id: actor_id.into(),
-        r#type: ActorType::TenantAdmin as i32,
+        r#type: ActorType::AppAdmin as i32,
         roles: vec![],
         attributes: HashMap::new(),
     }

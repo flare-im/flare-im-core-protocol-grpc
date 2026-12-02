@@ -7,7 +7,7 @@ package flare.common.v1;
 
 // 存储分片键（按会话分片）
 message StorageShardKey {
-  string tenant_id = 1;
+  string app_id = 1;
   string conversation_id = 2;
   uint32 partition_id = 3;
 }

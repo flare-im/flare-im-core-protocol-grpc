@@ -216,6 +216,6 @@ message PluginStateEvent {
   string server_msg_id = 1;  // 实体绑定的插件卡片消息服务端 ID
   string plugin_id = 2;  // 发布状态的插件 ID，与卡片的插件一致
   string entity = 3;  // 实体 ID：卡片载荷在 message-content 贡献 entityPath 处的值
-  uint64 version = 4;  // 状态版本，按 (租户, plugin_id, entity) 严格递增，1..=i64::MAX
+  uint64 version = 4;  // 状态版本，按 (应用, plugin_id, entity) 严格递增，1..=i64::MAX
   string values_json = 5;  // JSON 对象：≤32 键、≤8 KiB，值为标量、字符串数组或数字数组
 }

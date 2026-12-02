@@ -4,13 +4,13 @@ package flare.common.v1;
 
 // 时间约定：所有 int64 时间点字段均为 Unix epoch milliseconds；duration/rtt/retry_delay 等时间量保留单位后缀。
 
-// 核心上下文；优先走 gRPC metadata（x-trace-id / x-user-id / x-tenant-id 等）。
+// 核心上下文；优先走 gRPC metadata（x-trace-id / x-user-id / x-app-id 等）。
 message CoreContext {
   string request_id = 1;
   string trace_id = 2;
 
   string user_id = 3;
-  string tenant_id = 4;
+  string app_id = 4;
 
   string device_id = 5;
   string platform = 6; // ios/android/web/pc
@@ -26,7 +26,7 @@ enum ActorType {
   ACTOR_TYPE_UNSPECIFIED = 0;
   ACTOR_TYPE_USER = 1;
   ACTOR_TYPE_SERVICE = 2;
-  ACTOR_TYPE_TENANT_ADMIN = 3;
+  ACTOR_TYPE_APP_ADMIN = 3;
   ACTOR_TYPE_SYSTEM = 4;
   ACTOR_TYPE_GUEST = 5;
 }

@@ -3,6 +3,16 @@
 本文件只记录**已发布到 crates.io 的版本**。版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 2.2.0 — 未发布
+
+### 破坏性变更
+
+- 公共 proto 快照同步到 `flare-im-protocol` 4503b9e：数据面 tenant 改称 app（字段号不变）。
+  `tenant_id` → `app_id`（`Ctx`、MQ 信封、白皮书 schema），`TenantNotice` → `AppNotice`
+  （`tenant_wide` → `app_wide`，`DataPacket.tenant_notice` → `app_notice`），
+  `CONVERSATION_VISIBILITY_TENANT` → `CONVERSATION_VISIBILITY_APP`，`ACTOR_TYPE_TENANT_ADMIN` → `ACTOR_TYPE_APP_ADMIN`。
+- `actor_tenant_admin` → `actor_app_admin`。
+
 ## 2.1.0 — 未发布
 
 ### 新增

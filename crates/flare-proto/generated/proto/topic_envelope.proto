@@ -8,7 +8,7 @@ import "errors.proto";
 import "message.proto";
 import "conversation.proto";
 
-// MQ 信封。主 Topic 分区键 conversation_id；payload 为 Message 或 Event；trace/tenant 走 MQ 头或 Ctx。
+// MQ 信封。主 Topic 分区键 conversation_id；payload 为 Message 或 Event；trace/app 走 MQ 头或 Ctx。
 
 enum MqPayloadKind {
   MQ_PAYLOAD_KIND_UNSPECIFIED = 0;
@@ -75,7 +75,7 @@ message PushTaskEnvelope {
   string user_id = 1;
   string message_id = 2;
   string conversation_id = 3;
-  string tenant_id = 4;
+  string app_id = 4;
   int32 priority = 5;
   optional int64 expire_at = 6;
   bytes push_payload = 7;
@@ -114,7 +114,7 @@ message DeviceHandoffItem {
 // 发布到 flare.im.push.handoff，分区键为 user_id。push-server 据此对 pending 做一次补提示：
 // 按会话合并，每个会话取最新一条渲染，走与正常离线推送相同的偏好过滤。
 message DeviceHandoff {
-  string tenant_id = 1;
+  string app_id = 1;
   string user_id = 2;
   string device_id = 3;
   string connection_id = 4;
@@ -135,7 +135,7 @@ message SignedPushRecordV1 {
   uint32 version = 1;                 // Must be exactly 1.
   string logical_topic = 2;          // Exact broker topic/subject, not a wildcard.
   string logical_key = 3;            // Exact broker publish key; required.
-  string tenant_id = 4;
+  string app_id = 4;
   string producer_id = 5;            // Authorized workload identity.
   string key_id = 6;                 // Producer-scoped Ed25519 public key ID.
   string event_id = 7;               // Stable idempotency identity.
@@ -151,7 +151,7 @@ message SignedPushRecordV1 {
 message ConversationUpdateEnvelope {
   string user_id = 1;
   string conversation_id = 2;
-  string tenant_id = 3;
+  string app_id = 3;
   string update_type = 4;
   uint64 max_seq = 5;
   uint64 last_read_seq = 6;
@@ -229,7 +229,7 @@ message SystemPayload {
 
 message PushEnvelope {
   string envelope_id = 1;            // 信封ID（唯一标识）
-  string tenant_id = 2;              // 租户ID
+  string app_id = 2;              // 应用ID
   string trace_id = 3;               // 追踪ID
   int64 created_at = 4;              // 创建时间
 

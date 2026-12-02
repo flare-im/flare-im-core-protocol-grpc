@@ -142,7 +142,7 @@ let page = pagination_first(20);
 
 ## 插件平台协议
 
-通用 `flare-im-plugin-protocol` crate 位于 [flare-im-plugin-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-im-plugin-protocol)。Core、客户端 SDK 与插件宿主复用 Manifest、发布者签名、Registry、租户授权与生命周期契约，不依赖业务插件仓库或市场在线。
+通用 `flare-im-plugin-protocol` crate 位于 [flare-im-plugin-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-im-plugin-protocol)。Core、客户端 SDK 与插件宿主复用 Manifest、发布者签名、Registry、应用授权与生命周期契约，不依赖业务插件仓库或市场在线。
 
 ## 兼容性
 
