@@ -30,18 +30,18 @@ service OnlineService {
   rpc SubscribeUserPresence(SubscribeUserPresenceRequest) returns (stream UserPresenceEvent);  // 订阅用户状态流
   rpc ListUserDevices(ListUserDevicesRequest) returns (ListUserDevicesResponse);  // 用户设备列表
   rpc KickDevice(KickDeviceRequest) returns (KickDeviceResponse);  // Console 管理员踢设备（control token）
-  rpc SelfKickDevice(KickDeviceRequest) returns (KickDeviceResponse);  // 用户仅踢自己当前租户的设备（signed User context）
-  rpc KickTenant(KickTenantRequest) returns (KickTenantResponse);  // 踢出整个租户的全部连接(按 tenant:sessions 索引分页)
+  rpc SelfKickDevice(KickDeviceRequest) returns (KickDeviceResponse);  // 用户仅踢自己当前应用的设备（signed User context）
+  rpc KickApp(KickAppRequest) returns (KickAppResponse);  // 踢出整个应用的全部连接(按 app:sessions 索引分页)
   rpc GetDevice(GetDeviceRequest) returns (GetDeviceResponse);  // 查询设备
 }
 
 // OnlineAdminService：管理员只读入口（Console → admin-gateway → Online）。
 // authorization 携带 admin-gateway 原样转发的 admin 令牌（aud=flare-core-admin、token_use=admin、
-// 员工主体、具体租户）；租户只取自已验证的令牌，请求体不带 tenant_id。
+// 员工主体、具体应用）；应用只取自已验证的令牌，请求体不带 app_id。
 // 单独成服务而不是往 OnlineService 里加方法：已有 OnlineService 实现不需要跟着改。
 service OnlineAdminService {
-  rpc AdminListUserDevices(AdminListUserDevicesRequest) returns (ListUserDevicesResponse);  // 令牌租户下某用户的在线设备
-  rpc AdminGetUserPresence(AdminGetUserPresenceRequest) returns (GetUserPresenceResponse);  // 令牌租户下某用户的在线状态
+  rpc AdminListUserDevices(AdminListUserDevicesRequest) returns (ListUserDevicesResponse);  // 令牌应用下某用户的在线设备
+  rpc AdminGetUserPresence(AdminGetUserPresenceRequest) returns (GetUserPresenceResponse);  // 令牌应用下某用户的在线状态
 }
 
 // ----------------------------------------------------------------------------
@@ -254,15 +254,15 @@ message KickDeviceResponse {
   bool success = 1;  // 是否成功
 }
 
-// 踢出租户请求:租户停用时由控制面调用;在线服务按 tenant:sessions:{tenant} 索引分页踢出
-message KickTenantRequest {
-  string tenant_id = 1;  // 数据面租户 ID
-  string reason = 2;     // 运维说明；客户端收到类型化 TENANT_UNAVAILABLE，不透传此文本。
-  optional uint64 expected_tenant_version = 3; // 自动停用必须指定精确投影版本；缺失仅用于授权员工主动踢人。
+// 踢出应用请求:应用停用时由控制面调用;在线服务按 app:sessions:{app} 索引分页踢出
+message KickAppRequest {
+  string app_id = 1;  // 数据面应用 ID
+  string reason = 2;     // 运维说明；客户端收到类型化 APP_UNAVAILABLE，不透传此文本。
+  optional uint64 expected_app_version = 3; // 自动停用必须指定精确投影版本；缺失仅用于授权员工主动踢人。
 }
 
-// 踢出租户响应
-message KickTenantResponse {
+// 踢出应用响应
+message KickAppResponse {
   uint32 kicked = 1;     // 本次实际踢出的 (user, device) 数
   bool superseded = 2;   // 已激活/版本不匹配；无会话副作用。不是踢人成功或 socket ACK。
 }
@@ -282,12 +282,12 @@ message GetDeviceResponse {
 // 管理员只读（OnlineAdminService）
 // ----------------------------------------------------------------------------
 
-// 管理员查询用户设备请求：租户取自 admin 令牌
+// 管理员查询用户设备请求：应用取自 admin 令牌
 message AdminListUserDevicesRequest {
   string user_id = 1;  // 用户 ID
 }
 
-// 管理员查询用户在线状态请求：租户取自 admin 令牌
+// 管理员查询用户在线状态请求：应用取自 admin 令牌
 message AdminGetUserPresenceRequest {
   string user_id = 1;  // 用户 ID
 }

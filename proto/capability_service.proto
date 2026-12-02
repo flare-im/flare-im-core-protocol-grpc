@@ -15,7 +15,7 @@ import "control_plane.proto";
 service CapabilityService {
   rpc ListCapabilities(ListCapabilitiesRequest) returns (ListCapabilitiesResponse);
   rpc Dispatch(DispatchCapabilityRequest) returns (DispatchCapabilityResponse);
-  rpc SetTenantCapabilitySwitch(SetTenantCapabilitySwitchRequest) returns (SetTenantCapabilitySwitchResponse);
+  rpc SetAppCapabilitySwitch(SetAppCapabilitySwitchRequest) returns (SetAppCapabilitySwitchResponse);
   rpc ListRegisteredPlugins(ListRegisteredPluginsRequest) returns (ListRegisteredPluginsResponse);
   rpc Administer(GenericRequest) returns (GenericResponse);
 }
@@ -41,26 +41,26 @@ service PluginResourceBackendService {
 }
 
 // 管理员只读（Console → admin-gateway → Capability）。authorization 携带 admin-gateway 原样转发的
-// admin 令牌（aud=flare-core-admin、token_use=admin、员工主体、具体租户）；租户只取自令牌，请求不带
-// tenant_id。数据只来自本进程持有的投影与开关表，网关不需要数据库角色。
+// admin 令牌（aud=flare-core-admin、token_use=admin、员工主体、具体应用）；应用只取自令牌，请求不带
+// app_id。数据只来自本进程持有的投影与开关表，网关不需要数据库角色。
 // 单独成服务：已有 CapabilityService 实现不需要跟着改。
 service CapabilityAdminService {
-  rpc ListTenantCapabilitySwitches(ListTenantCapabilitySwitchesRequest) returns (ListTenantCapabilitySwitchesResponse);
-  rpc GetTenantRuntime(GetTenantRuntimeRequest) returns (GetTenantRuntimeResponse);
+  rpc ListAppCapabilitySwitches(ListAppCapabilitySwitchesRequest) returns (ListAppCapabilitySwitchesResponse);
+  rpc GetAppRuntime(GetAppRuntimeRequest) returns (GetAppRuntimeResponse);
 }
 
-// 租户配置变更通知（通用原语）。业务服务提交了某个租户的配置读模型后，发布「这个 topic 前进到
-// version」；Core 按 (租户, topic) 保证版本单调后下发给该租户的在线连接（`DataPacket.tenant_notice`）。
-// 调用方必须带 Cell 签名的服务身份（`x-flare-ctx`）：租户只取自签名（`*` 为全部租户），topic 必须落在
+// 应用配置变更通知（通用原语）。业务服务提交了某个应用的配置读模型后，发布「这个 topic 前进到
+// version」；Core 按 (应用, topic) 保证版本单调后下发给该应用的在线连接（`DataPacket.app_notice`）。
+// 调用方必须带 Cell 签名的服务身份（`x-flare-ctx`）：应用只取自签名（`*` 为全部应用），topic 必须落在
 // 该服务登记的命名空间内；`flare.` 留给 Core 自己。Core 不解释 topic。
-service TenantNoticeService {
-  rpc Publish(PublishTenantNoticeRequest) returns (PublishTenantNoticeResponse);
+service AppNoticeService {
+  rpc Publish(PublishAppNoticeRequest) returns (PublishAppNoticeResponse);
 }
 
 // Realtime wake-up for a business integration: a non-durable `DataPacket.capability` to the online
 // connections of a user list or of a conversation's members. Never stored, never pushed offline;
 // an offline recipient simply does not get it. Callers: a Cell-signed `Service` context
-// (`x-flare-ctx`) whose actor is listed in `FLARE_CORE_TRUSTED_INTEGRATION_PRINCIPALS`; the tenant comes
+// (`x-flare-ctx`) whose actor is listed in `FLARE_CORE_TRUSTED_INTEGRATION_PRINCIPALS`; the app comes
 // from the signature only. Audiences above 1000 users are refused (FAILED_PRECONDITION for a
 // conversation): wake a large audience with a stored message instead.
 service RealtimeService {
@@ -89,12 +89,12 @@ message DeliverRealtimeResponse {
   uint32 recipient_count = 2;   // users the packet was handed to (online or not)
 }
 
-message PublishTenantNoticeRequest {
+message PublishAppNoticeRequest {
   string topic = 1;    // 小写点分，最长 64 字节
   uint64 version = 2;  // 大于 0
 }
 
-message PublishTenantNoticeResponse {
+message PublishAppNoticeResponse {
   bool accepted = 1;         // 版本前进并已发布；false：已有不低于它的版本
   uint64 current_version = 2;
 }
@@ -119,7 +119,7 @@ message GenericResponse {
 
 // flare.capability.v1 — 三服务控制面 + IM / 飞书式 Hook（开发期可任意 breaking，以契约为准）
 //
-// CapabilityService：目录、授权、Dispatch、租户开关；插件 endpoint 注册；Administer(operation+Any)。
+// CapabilityService：目录、授权、Dispatch、应用开关；插件 endpoint 注册；Administer(operation+Any)。
 // HookPlugin：消息发送前的同步拦截，仅 Call；显式 *Request/*Response + HookExtensionBag + HookRoutingHints。
 // ExtensionPlugin：SFU/RTC/媒体/信令，仅 Call。
 //
@@ -137,7 +137,7 @@ message CapabilityDescriptor {
   string capability_id = 1;  // 命名空间能力 ID，如 rtc.call.video、billing.invoice
   string plugin_id = 2;  // 解析到的扩展实例或二进制名，用于路由与观测
   string version = 3;  // 能力实现或契约版本（semver 或内部号）
-  string scope = 4;  // 作用域：tenant/user/conversation/global 等，字符串约定
+  string scope = 4;  // 作用域：app/user/conversation/global 等，字符串约定
   string visibility = 5;  // 可见性：public/internal/experimental
   repeated string permissions = 6;  // 细粒度权限标签，Dispatch 前校验子集
   repeated string message_types = 7;  // 若能力与消息类型绑定，列出允许的 message_type
@@ -152,7 +152,7 @@ message ListCapabilitiesResponse {
 // 命令式能力分发：新增业务线优先扩展 capability_id + payload_json，避免加 RPC。
 message DispatchCapabilityRequest {
   string capability_id = 1;  // 与 CapabilityDescriptor.capability_id 对齐
-  string tenant_id = 2;
+  string app_id = 2;
   string user_id = 3;
   string conversation_id = 4;  // 无会话场景可空字符串，由宿主校验
   /// JSON 对象字符串；建议首层含 schema 或 version 字段便于多版本共存。
@@ -177,13 +177,13 @@ message DispatchCapabilityResponse {
   CapabilityDispatchResult result = 1;
 }
 
-message SetTenantCapabilitySwitchRequest {
-  string tenant_id = 1;
+message SetAppCapabilitySwitchRequest {
+  string app_id = 1;
   string capability_id = 2;
   bool enabled = 3;
 }
 
-message SetTenantCapabilitySwitchResponse {
+message SetAppCapabilitySwitchResponse {
   string message = 1;
 }
 
@@ -192,8 +192,8 @@ message SetTenantCapabilitySwitchResponse {
 // ----------------------------------------------------------------------------
 
 message ListRegisteredPluginsRequest {
-  string tenant_id = 1;
-  // 可选：按能力过滤；空表示租户下全部实例
+  string app_id = 1;
+  // 可选：按能力过滤；空表示应用下全部实例
   string capability_id = 2;
 }
 
@@ -219,30 +219,30 @@ message ListRegisteredPluginsResponse {
 // CapabilityAdminService — 管理员只读
 // ----------------------------------------------------------------------------
 
-// 租户取自 admin 令牌
-message ListTenantCapabilitySwitchesRequest {}
+// 应用取自 admin 令牌
+message ListAppCapabilitySwitchesRequest {}
 
-message TenantCapabilitySwitch {
+message AppCapabilitySwitch {
   string capability_id = 1;
   bool enabled = 2;  // false = 装过但停用；未出现在列表里 = 从未设置
   google.protobuf.Timestamp updated_at = 3;
 }
 
-message ListTenantCapabilitySwitchesResponse {
-  string tenant_id = 1;  // 令牌租户（规范形式）
-  repeated TenantCapabilitySwitch switches = 2;  // 按 capability_id 升序
+message ListAppCapabilitySwitchesResponse {
+  string app_id = 1;  // 令牌应用（规范形式）
+  repeated AppCapabilitySwitch switches = 2;  // 按 capability_id 升序
 }
 
-// 租户取自 admin 令牌
-message GetTenantRuntimeRequest {}
+// 应用取自 admin 令牌
+message GetAppRuntimeRequest {}
 
-// 本进程持有的租户投影（控制面经 TenantProjection 推送）。projected=false 时除 tenant_id 外均为零值。
-message GetTenantRuntimeResponse {
-  string tenant_id = 1;  // 令牌租户（规范形式）
-  bool projected = 2;  // 本地 tenants 表是否有该租户的行（含 version=0 的预置行）
+// 本进程持有的应用投影（控制面经 AppProjection 推送）。projected=false 时除 app_id 外均为零值。
+message GetAppRuntimeResponse {
+  string app_id = 1;  // 令牌应用（规范形式）
+  bool projected = 2;  // 本地 apps 表是否有该应用的行（含 version=0 的预置行）
   string name = 3;
-  flare.control.v1.TenantStatus status = 4;
-  flare.control.v1.TenantQuota quota = 5;  // 0 = 不限
+  flare.control.v1.AppStatus status = 4;
+  flare.control.v1.AppQuota quota = 5;  // 0 = 不限
   string settings_json = 6;  // 控制面透传的设置（JSON 对象文本），核不解释
   uint64 version = 7;  // 本地持有的投影版本；0 = 预置行，未收到过投影
   google.protobuf.Timestamp projected_at = 8;  // 最近一次接受投影的时间；未投影过为空
@@ -260,7 +260,7 @@ message HookExtensionBag {
   map<string, google.protobuf.Any> extensions = 3;
 }
 
-// 宿主侧路由/编排提示；非强制，实现可忽略或按租户策略覆盖。
+// 宿主侧路由/编排提示；非强制，实现可忽略或按应用策略覆盖。
 message HookRoutingHints {
   bool suppress_push = 1;
   repeated string push_channel_allowlist = 2;  // 空 = 不限制；非空 = 仅允许列出渠道
@@ -276,16 +276,17 @@ message HookRoutingHints {
 // PreSend：可放行、拒绝或回写草稿。与核心消息写路径顺序、seq 分配策略的配合由调用文档约定，
 // 本 proto 不承载 seq。
 
-// Hook 调用上下文：与 gRPC metadata（trace、tenant、actor）互补。
+// Hook 调用上下文：与 gRPC metadata（trace、app、actor）互补。
 // tags/attributes 为轻量透传；结构化扩展用 extension_bag（与飞书回调 header 类似）。
 message HookInvocationContext {
+  reserved 7;
+
   string conversation_id = 1;  // 会话 ID
   string conversation_type = 2;  // 会话类型（single/group/channel）
   string corridor = 3;  // 通道（messaging/signaling/push）
   map<string, string> tags = 4;  // 标签（路由/选择器）
   map<string, string> attributes = 5;  // 轻量扩展 KV
-  string tenant_id = 6;  // 租户（与 metadata x-tenant-id 应对齐）
-  string app_id = 7;  // 应用 / ISV 应用 ID，无则空
+  string app_id = 6;  // 应用（与 metadata x-app-id 应对齐）
   string operator_user_id = 8;  // 触发该次调用的用户（系统动作可空）
   string request_id = 9;  // 与 GenericRequest.request_id 一致，便于幂等与排障
   HookExtensionBag extension_bag = 10;  // 命名空间化强类型扩展
@@ -326,7 +327,7 @@ message PreSendHookResponse {
 // Hook 配置与统计 — 控制面（Capability 写配置、读统计；运行时在 Message Ingest）
 // ----------------------------------------------------------------------------
 
-// 一条 Hook = 一个点位（hook_type）+ 一个目标（transport）。tenant_id 空是平台 Hook，否则是应用
+// 一条 Hook = 一个点位（hook_type）+ 一个目标（transport）。app_id 空是平台 Hook，否则是应用
 // Hook。部署 Hook 在部署文件里，不走这条消息，见 HookProfile。点位目录见 hook_point.list。
 message HookConfig {
   reserved 9, 12, 13;
@@ -334,7 +335,7 @@ message HookConfig {
   string hook_id = 1;  // Hook ID
   string name = 2;  // 名称
   string hook_type = 3;  // 点位的存储名（pre_send）
-  string tenant_id = 4;  // 应用 ID；空为平台
+  string app_id = 4;  // 应用 ID；空为平台
   int32 order = 5;  // 同一来源内的先后 0–1000，越小越先
   bool enabled = 6;  // 是否启用
   HookTransport transport = 7;  // 目标
@@ -364,7 +365,7 @@ message HookTransport {
 message HookSelector {
   reserved 4, 5, 6, 7;
 
-  repeated string tenants = 1;  // 应用
+  repeated string apps = 1;  // 应用
   repeated string conversation_types = 2;  // 会话类型
   repeated string message_types = 3;  // 消息类型
 }
@@ -375,7 +376,7 @@ message CreateHookConfigRequest {
 
   string name = 1;  // 名称
   string hook_type = 2;  // 点位的存储名
-  string tenant_id = 3;  // 应用 ID；空为平台
+  string app_id = 3;  // 应用 ID；空为平台
   int32 order = 4;  // 同一来源内的先后
   HookTransport transport = 5;  // 目标
   HookSelector selector = 6;  // 匹配条件
@@ -416,7 +417,7 @@ message UpdateHookConfigResponse {
 
 // 列出 Hook 配置请求
 message ListHookConfigsRequest {
-  string tenant_id = 1;  // 应用 ID；空为平台。只列这个范围自己的行
+  string app_id = 1;  // 应用 ID；空为平台。只列这个范围自己的行
   string hook_type = 2;  // 类型过滤
   bool enabled_only = 3;  // 仅启用
   flare.common.v1.Pagination pagination = 4;  // 分页
@@ -563,11 +564,11 @@ message QueryHookExecutionsResponse {
 
 // Shared plugin process control. Implemented by the plugin host on its existing
 // gRPC listener; not another gateway/control microservice. Inspect is public
-// metadata only. ApplyTenant requires a short platform-worker control assertion
-// whose audience binds the deployment and whose tenant binds app_id.
+// metadata only. ApplyApp requires a short platform-worker control assertion
+// whose audience binds the deployment and whose app scope binds app_id.
 service PluginRuntimeService {
   rpc Inspect(PluginRuntimeInspectRequest) returns (PluginRuntimeInspectResponse);
-  rpc ApplyTenant(PluginTenantState) returns (PluginTenantStateAck);
+  rpc ApplyApp(PluginAppState) returns (PluginAppStateAck);
 }
 message PluginRuntimeInspectRequest {}
 message PluginRuntimeInspectResponse {
@@ -583,7 +584,7 @@ message PluginRuntimeInspectResponse {
   // on a deployment reporting it.
   repeated string protocols = 8;
 }
-message PluginTenantState {
+message PluginAppState {
   string deployment_id = 1;
   string app_id = 2;
   string grant_id = 3;
@@ -605,7 +606,7 @@ message PluginTenantState {
   repeated string permissions = 13;
   repeated string data_scopes = 14;
 }
-message PluginTenantStateAck {
+message PluginAppStateAck {
   uint64 revision = 1;
   string configuration_digest = 2;
   bool enabled = 3;

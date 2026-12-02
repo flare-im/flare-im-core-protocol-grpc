@@ -344,7 +344,7 @@ message ExportMessagesResponse {
 // ----------------------------------------------------------------------------
 
 message QueryMessageWriteLedgerRequest {
-  string tenant_id = 1;  // 必填，管理端可显式覆盖请求上下文租户
+  string app_id = 1;  // 必填，管理端可显式覆盖请求上下文应用
   string server_id = 2;  // 可选，服务端消息 ID
   string conversation_id = 3;  // 可选，会话 ID
   string write_state = 4;  // 可选，ack_published / *_failed 等
@@ -355,7 +355,7 @@ message QueryMessageWriteLedgerRequest {
 }
 
 message MessageWriteLedgerEntry {
-  string tenant_id = 1;
+  string app_id = 1;
   string server_id = 2;
   string conversation_id = 3;
   int64 seq = 4;

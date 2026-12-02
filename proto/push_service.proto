@@ -17,7 +17,7 @@ service PushService {
   rpc PushNotification(PushNotificationRequest) returns (PushNotificationResponse);
   rpc PushCustom(PushCustomRequest) returns (PushCustomResponse);
   // Plugin realtime packet to every online connection of each listed user (all devices), in the
-  // signed tenant. Online only: never stored, never pushed offline, at most once.
+  // signed app. Online only: never stored, never pushed offline, at most once.
   rpc PushCapability(PushCapabilityRequest) returns (PushCapabilityResponse);
   rpc RegisterDevicePushToken(RegisterDevicePushTokenRequest) returns (RegisterDevicePushTokenResponse);
   rpc InspectDevicePushBinding(InspectDevicePushBindingRequest) returns (InspectDevicePushBindingResponse);
@@ -32,13 +32,13 @@ service PushService {
   // 可选：仅返回 proxy 侧记录的粗粒度状态（如 pending）；细粒度投递结果由业务或下游观测补齐
   rpc QueryPushStatus(QueryPushStatusRequest) returns (QueryPushStatusResponse);
   // 到达回执：设备收到推送后（通知扩展或应用进程）报上来的一批回执。只接受网关代签的用户身份，
-  // 租户与用户取自签名；尽力而为，只进指标与决策链，不影响投递。
+  // 应用与用户取自签名；尽力而为，只进指标与决策链，不影响投递。
   rpc ReportPushReceipts(ReportPushReceiptsRequest) returns (ReportPushReceiptsResponse);
 }
 
 // PushAdminService：管理员只读入口（Console → admin-gateway → Push Proxy）。
 // authorization 携带 admin-gateway 原样转发的 Staff `x-flare-ctx`（网关 admin 分区签，kid=gateway，
-// 权限码 core:users:read）；租户只取自已验证的令牌，请求体不带 tenant_id。
+// 权限码 core:users:read）；应用只取自已验证的令牌，请求体不带 app_id。
 // 单独成服务而不是往 PushService 里加方法：管理员令牌与内部工作负载身份分开校验，已有 PushService
 // 实现也不需要跟着改。
 service PushAdminService {
@@ -172,11 +172,11 @@ message ReportDeviceHandoffResponse {
 }
 
 message RevokeDeviceBindingsRequest {
-  string tenant_id = 1;
+  string app_id = 1;
   string user_id = 2;
-  // 目标设备；空表示该用户在本租户下的全部设备。
+  // 目标设备；空表示该用户在本应用下的全部设备。
   string device_id = 3;
-  // 诊断用的原因，小写蛇形：kicked、identity_revoked、tenant_kicked、device_replaced。
+  // 诊断用的原因，小写蛇形：kicked、identity_revoked、app_kicked、device_replaced。
   string reason = 4;
   // 只吊销登记时间不晚于它的绑定（Unix 毫秒），取触发吊销的那个事件的时间。
   // 吊销是异步送达的：设备可能在这之前已经重新登录并登记了新绑定，新绑定不能被迟到的吊销清掉。必填，须大于 0。
@@ -203,10 +203,10 @@ message PushReceipt {
   int64 received_at_ms = 8;
 }
 
-// 一台设备的一批到达回执，至多 100 条。tenant_id 与 user_id 必须等于签名身份；
+// 一台设备的一批到达回执，至多 100 条。app_id 与 user_id 必须等于签名身份；
 // 认不出的条目跳过，不让整批失败。
 message ReportPushReceiptsRequest {
-  string tenant_id = 1;
+  string app_id = 1;
   string user_id = 2;
   string device_id = 3;
   // 应用版本：至多 32 个 [0-9A-Za-z._+-] 字符，其余一律记为 other。
@@ -219,7 +219,7 @@ message ReportPushReceiptsResponse {
   uint32 accepted = 1;
 }
 
-// 租户取自 Staff 令牌。limit 缺省 20、至多 50；给了 message_id 时 limit 不起作用。
+// 应用取自 Staff 令牌。limit 缺省 20、至多 50；给了 message_id 时 limit 不起作用。
 message AdminQueryPushTraceRequest {
   string user_id = 1;
   optional string message_id = 2;

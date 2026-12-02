@@ -35,7 +35,7 @@ service ConversationReadService {
 }
 
 // An external conversation owner can authorize disclosure of member identities.
-// The caller's verified user and tenant come from the forwarded signed context.
+// The caller's verified user and app come from the forwarded signed context.
 service ConversationRosterPolicyService {
   rpc CheckRosterVisibility(CheckRosterVisibilityRequest) returns (CheckRosterVisibilityResponse);
 }
@@ -47,7 +47,7 @@ message CheckRosterVisibilityRequest {
 message CheckRosterVisibilityResponse {
   // Omission denies full roster disclosure. Channel IDs must come from the request.
   repeated string full_roster_channel_ids = 1;
-  // Channels confirmed to have no external owner in this tenant. Core may use
+  // Channels confirmed to have no external owner in this app. Core may use
   // its own roster only for conversations that are not explicitly external.
   repeated string unmanaged_channel_ids = 2;
 }
@@ -63,8 +63,8 @@ service MessageReadReceiptService {
 
 /// ConversationInternalReadService：Cell 内服务以自己的身份**按用户**读（只读）。
 /// 只接受 Cell 签名的服务身份（`x-flare-ctx`，actor 为 Service），一律要求签名：请求体里的
-/// user_id（或 user_ids、conversation_id）说的是读谁的数据，不是谁在读；租户只取自签名，请求不带
-/// tenant_id。
+/// user_id（或 user_ids、conversation_id）说的是读谁的数据，不是谁在读；应用只取自签名，请求不带
+/// app_id。
 /// 单独成服务：ConversationReadService 的读都是「调用者读自己的」，已有实现及其测试替身不受影响。
 service ConversationInternalReadService {
   // 某用户在给定时刻之后有新未读消息的会话（设备转入推送通道后补提示用）
@@ -77,7 +77,7 @@ service ConversationInternalReadService {
 
 /// UserNotificationSettingsService：调用者本人的用户级通知设置（读与部分更新）。
 /// 只接受用户身份（网关代签的 `x-flare-ctx`，经同步编排原样转发）；读写的永远是调用者自己，
-/// 请求不带 user_id 与 tenant_id。单独成服务：已有会话读写服务的实现与测试替身不受影响。
+/// 请求不带 user_id 与 app_id。单独成服务：已有会话读写服务的实现与测试替身不受影响。
 service UserNotificationSettingsService {
   rpc GetUserNotificationSettings(GetUserNotificationSettingsRequest) returns (GetUserNotificationSettingsResponse);
   rpc UpdateUserNotificationSettings(UpdateUserNotificationSettingsRequest) returns (UpdateUserNotificationSettingsResponse);
@@ -110,10 +110,10 @@ service ThreadService {
 
 /// ConversationAdminService：管理员只读（Console → admin-gateway → Conversation）。
 /// authorization 携带 admin-gateway 原样转发的 admin 令牌（aud=flare-core-admin、token_use=admin、
-/// 员工主体、具体租户）。租户只取自已验证的令牌，请求不带 tenant_id 与 user_id；
+/// 员工主体、具体应用）。应用只取自已验证的令牌，请求不带 app_id 与 user_id；
 /// 读取不要求调用者是会话成员。单独成服务，已有读/写服务的实现不受影响。
 service ConversationAdminService {
-  rpc AdminListConversations(AdminListConversationsRequest) returns (AdminListConversationsResponse);  // 令牌租户下的会话，按 updated_at 倒序分页
+  rpc AdminListConversations(AdminListConversationsRequest) returns (AdminListConversationsResponse);  // 令牌应用下的会话，按 updated_at 倒序分页
   rpc AdminGetConversation(AdminGetConversationRequest) returns (AdminGetConversationResponse);  // 会话详情（不含成员列表）
   rpc AdminListParticipants(AdminListParticipantsRequest) returns (AdminListParticipantsResponse);  // 分页读取会话成员
 }
@@ -472,7 +472,7 @@ message CreateConversationRequest {
   /// 落库 conversations.channel_id：单聊须空；群/频道等填消息 channel_id
   string channel_id = 8;
   // Caller-chosen business key of the conversation (at most 128 printable bytes), scoped by the
-  // signed tenant. The same key always yields the same Core conversation: the first call creates
+  // signed app. The same key always yields the same Core conversation: the first call creates
   // it, later calls return it and add any missing participants. Only a trusted integration
   // principal (Cell-signed Service actor in FLARE_CORE_TRUSTED_INTEGRATION_PRINCIPALS) may set it, and
   // only for GROUP, SYSTEM and CUSTOMER conversations (single chats are keyed by their two users,
@@ -688,7 +688,7 @@ message DeleteThreadResponse {
 // ConversationAdminService：管理员只读 请求与响应
 // ----------------------------------------------------------------------------
 
-/// 按租户分页列会话（租户取自 admin 令牌）
+/// 按应用分页列会话（应用取自 admin 令牌）
 message AdminListConversationsRequest {
   /// 不透明游标，编码上一页最后一行的 (updated_at, conversation_id)；空 = 首页。
   /// 翻页期间被更新的会话会移到前面，可能漏读或重读，管理视图可接受。
@@ -697,7 +697,7 @@ message AdminListConversationsRequest {
   bool include_deleted = 3;  // 是否包含 lifecycle_state=deleted 的会话
 }
 
-/// 按租户分页列会话响应
+/// 按应用分页列会话响应
 message AdminListConversationsResponse {
   repeated flare.common.v1.ConversationDetail conversations = 1;  // member_count 为当前有效成员数
   string next_cursor = 2;  // 下一页游标；has_more=false 时为空
@@ -709,7 +709,7 @@ message AdminGetConversationRequest {
   string conversation_id = 1;  // 会话 ID
 }
 
-/// 管理员读取会话详情响应；会话不存在或不属于令牌租户返回 NOT_FOUND
+/// 管理员读取会话详情响应；会话不存在或不属于令牌应用返回 NOT_FOUND
 message AdminGetConversationResponse {
   flare.common.v1.ConversationDetail detail = 1;  // 不含成员列表，成员走 AdminListParticipants
 }
@@ -722,7 +722,7 @@ message AdminListParticipantsRequest {
   bool include_removed = 4;  // 是否包含已退出/已删除的成员
 }
 
-/// 管理员分页读取会话成员响应；会话不存在或不属于令牌租户返回 NOT_FOUND
+/// 管理员分页读取会话成员响应；会话不存在或不属于令牌应用返回 NOT_FOUND
 message AdminListParticipantsResponse {
   string conversation_id = 1;  // 会话 ID
   repeated flare.common.v1.ConversationParticipant participants = 2;

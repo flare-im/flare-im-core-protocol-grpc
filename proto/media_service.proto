@@ -95,7 +95,7 @@ enum MediaPurpose {
 
 message AdminUploadPolicyRequest { MediaPurpose purpose = 1; }
 message AdminUploadPolicyResponse {
-  string tenant_id = 1;
+  string app_id = 1;
   MediaPurpose purpose = 2;
   uint64 max_bytes = 3;
   repeated string allowed_mime_types = 4;
@@ -140,7 +140,7 @@ message FileInfo {
   google.protobuf.Timestamp grace_expires_at = 14;  // 宽限期过期时间
   string bucket = 15;  // 桶名
   string object_key = 16;  // 对象键
-  string tenant = 17;  // 租户
+  string app = 17;  // 应用
   MediaOwnerKind owner_kind = 18;
   MediaPurpose purpose = 19;
 }
@@ -159,7 +159,7 @@ message MediaReferenceInfo {
 
 // 访问控制条目
 message AccessControlEntry {
-  string principal = 1;  // Explicit application User: user:<id>; no role/tenant wildcard.
+  string principal = 1;  // Explicit application User: user:<id>; no role/app wildcard.
   repeated string permissions = 2;  // Exactly [read]; no write/delete/manage grant.
 }
 

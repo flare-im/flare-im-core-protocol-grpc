@@ -3,10 +3,10 @@
 //! 三个服务都是新增的独立服务；已有服务的方法集合不变，由各实现方继续编译来保证。
 
 use flare_grpc_proto::capability::{
-    GetTenantRuntimeResponse, ListTenantCapabilitySwitchesResponse, TenantCapabilitySwitch,
+    GetAppRuntimeResponse, ListAppCapabilitySwitchesResponse, AppCapabilitySwitch,
     capability_admin_service_server,
 };
-use flare_grpc_proto::control::TenantStatus;
+use flare_grpc_proto::control::AppStatus;
 use flare_grpc_proto::conversation::{
     AdminGetConversationRequest, AdminListConversationsRequest, AdminListParticipantsRequest,
     AdminListParticipantsResponse, conversation_admin_service_server,
@@ -33,8 +33,8 @@ fn admin_service_names_are_stable() {
 }
 
 #[test]
-fn admin_requests_carry_no_tenant_or_caller_identity() {
-    // 字段 1 cursor="c"、2 limit=5、3 include_deleted=true；没有 tenant_id / user_id 字段。
+fn admin_requests_carry_no_app_or_caller_identity() {
+    // 字段 1 cursor="c"、2 limit=5、3 include_deleted=true；没有 app_id / user_id 字段。
     let list = AdminListConversationsRequest {
         cursor: "c".into(),
         limit: 5,
@@ -89,9 +89,9 @@ fn admin_responses_keep_field_numbers() {
         vec![0x0a, 0x01, b'g', 0x1a, 0x01, b'n', 0x20, 0x01, 0x28, 0x03]
     );
 
-    let switches = ListTenantCapabilitySwitchesResponse {
-        tenant_id: "t".into(),
-        switches: vec![TenantCapabilitySwitch {
+    let switches = ListAppCapabilitySwitchesResponse {
+        app_id: "t".into(),
+        switches: vec![AppCapabilitySwitch {
             capability_id: "c".into(),
             enabled: true,
             updated_at: None,
@@ -102,10 +102,10 @@ fn admin_responses_keep_field_numbers() {
         vec![0x0a, 0x01, b't', 0x12, 0x05, 0x0a, 0x01, b'c', 0x10, 0x01]
     );
 
-    let runtime = GetTenantRuntimeResponse {
-        tenant_id: "t".into(),
+    let runtime = GetAppRuntimeResponse {
+        app_id: "t".into(),
         projected: true,
-        status: TenantStatus::Suspended as i32,
+        status: AppStatus::Suspended as i32,
         version: 9,
         ..Default::default()
     };
@@ -114,5 +114,5 @@ fn admin_responses_keep_field_numbers() {
         vec![0x0a, 0x01, b't', 0x10, 0x01, 0x20, 0x02, 0x38, 0x09]
     );
     // 未投影：空响应解码为零值，projected=false。
-    assert!(!GetTenantRuntimeResponse::decode(&[][..]).unwrap().projected);
+    assert!(!GetAppRuntimeResponse::decode(&[][..]).unwrap().projected);
 }

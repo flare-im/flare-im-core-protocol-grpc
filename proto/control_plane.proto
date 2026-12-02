@@ -5,20 +5,20 @@ package flare.control.v1;
 option go_package = "github.com/flare-labs/flare/proto/control/v1;controlv1";
 
 // =============================================================================
-// TenantProjection(控制面 → 数据面的租户/开关投影)
+// AppProjection(控制面 → 数据面的应用/开关投影)
 // =============================================================================
 // 真源在控制面(flare-im-server/services/flare-control)。数据面(flare-im-server 的 flare-control、
 // flare-im-core 的 capability 进程)各实现一份本服务,只负责把投影落到本地表并按
 // version 幂等:收到的 version 小于等于本地已有版本即丢弃并返回当前版本。
 //
-// 核只有能力开关(CapabilityService.SetTenantCapabilitySwitch),不消费功能开关投影:
+// 核只有能力开关(CapabilityService.SetAppCapabilitySwitch),不消费功能开关投影:
 // 核对 UpsertFeatureFlags 返回 UNIMPLEMENTED。
 //
-// im_tenant_id 是数据面通用的租户 ID(默认租户 "0");控制面自身的租户主键不出现在
-// 本协议里。`*` 只用于功能开关的平台级默认行,租户投影不允许 `*`。
+// app_id 是数据面通用的应用 ID(默认应用 "0");拥有应用的后台组织只以 organization_id 出现在
+// AppProjectionUpsert 里。`*` 只用于功能开关的平台级默认行,应用投影不允许 `*`。
 
-service TenantProjectionService {
-  rpc UpsertTenant(TenantProjectionUpsert) returns (ProjectionAck);
+service AppProjectionService {
+  rpc UpsertApp(AppProjectionUpsert) returns (ProjectionAck);
   rpc UpsertFeatureFlags(FeatureFlagsProjectionUpsert) returns (ProjectionAck);
   rpc UpsertCredentials(CredentialsProjectionUpsert) returns (ProjectionAck);
   // Authenticated full app plugin snapshot; Core persists it locally. Market
@@ -26,10 +26,10 @@ service TenantProjectionService {
   rpc UpsertPlugins(PluginsProjectionUpsert) returns (ProjectionAck);
   // 平台级角色权限包(员工角色 → 权限码、已吊销会话 jti、员工会话验签公钥集)。
   // 只有业务层投影接收端实现(供统一网关 admin 分区本地授权);核返回 UNIMPLEMENTED。
-  // 令牌租户范围必须是 `*`;整份替换,按 version 幂等。
+  // 令牌应用范围必须是 `*`;整份替换,按 version 幂等。
   rpc UpsertRoleBundle(RoleBundleProjectionUpsert) returns (ProjectionAck);
   // 应用的接入/发布水位与构建策略,在 Core 与业务层各落一份;整份替换,按 version 幂等。
-  // Core 接受更高版本后,在同一事务里排队 flare.access / flare.release 租户通知。
+  // Core 接受更高版本后,在同一事务里排队 flare.access / flare.release 应用通知。
   rpc UpsertClientPolicy(ClientPolicyUpsert) returns (ProjectionAck);
   rpc GetVersions(GetVersionsRequest) returns (ProjectionVersions);
 }
@@ -40,15 +40,15 @@ service TenantProjectionService {
 // 只有核(capability 进程)实现。各接入网关每 30s 把本实例的（平台，构建）在线连接数写进
 // Redis(TTL 120s),这里把仍在存活窗口内的网关汇总起来。数据最多滞后一个上报周期,
 // 网关宕机后最多 120s 退出统计。鉴权:平台 worker 的控制断言,audience 是只读的
-// `flare-core-build-stats`(与 TenantProjection 的 `flare-core-projection` 互不通用),
-// 令牌租户必须正是请求的 app_id;平台级 `*` 拒绝(PERMISSION_DENIED)。
+// `flare-core-build-stats`(与 AppProjection 的 `flare-core-projection` 互不通用),
+// 令牌应用必须正是请求的 app_id;平台级 `*` 拒绝(PERMISSION_DENIED)。
 
 service ClientBuildStatsService {
   rpc GetConnectionBuilds(GetConnectionBuildsRequest) returns (ConnectionBuilds);
 }
 
 message GetConnectionBuildsRequest {
-  string app_id = 1;  // im_tenant_id,规范形式
+  string app_id = 1;  // 规范形式
 }
 
 message ConnectionBuildCount {
@@ -70,14 +70,14 @@ message ConnectionBuilds {
 }
 
 // ----------------------------------------------------------------------------
-// 租户投影
+// 应用投影
 // ----------------------------------------------------------------------------
 
-enum TenantStatus {
-  TENANT_STATUS_UNSPECIFIED = 0;
-  TENANT_STATUS_ACTIVE = 1;
-  TENANT_STATUS_SUSPENDED = 2;  // 拒新连、拒重连、拒登录/refresh/签 IM token;数据不删
-  TENANT_STATUS_DELETING = 3;   // 等价 SUSPENDED + 后台清理中
+enum AppStatus {
+  APP_STATUS_UNSPECIFIED = 0;
+  APP_STATUS_ACTIVE = 1;
+  APP_STATUS_SUSPENDED = 2;  // 拒新连、拒重连、拒登录/refresh/签 IM token;数据不删
+  APP_STATUS_DELETING = 3;   // 等价 SUSPENDED + 后台清理中
 }
 
 // 核侧执行的运行时配额;0 = 不限,回落全局配置
@@ -88,18 +88,18 @@ message CoreQuota {
 }
 
 // 0 = 不限
-message TenantQuota {
+message AppQuota {
   uint32 max_users = 1;
   uint32 max_groups = 2;
   uint32 max_group_members = 3;
   CoreQuota core = 4;
 }
 
-message TenantProjectionUpsert {
-  string im_tenant_id = 1;
+message AppProjectionUpsert {
+  string app_id = 1;
   string name = 2;
-  TenantStatus status = 3;
-  TenantQuota quota = 4;
+  AppStatus status = 3;
+  AppQuota quota = 4;
   bytes settings_json = 5;  // 品牌/locale 等非开关设置;业务层只透传给公开 /features 快照
   uint64 version = 6;       // 控制面全局单调序列
   // 拥有该应用的控制面组织 id(纯数字,最长 20 字节);统一网关据此校验员工会话的组织作用域。
@@ -108,7 +108,7 @@ message TenantProjectionUpsert {
 }
 
 // ----------------------------------------------------------------------------
-// 功能开关投影(整租户快照,接收端整租户替换)
+// 功能开关投影(整应用快照,接收端整应用替换)
 // ----------------------------------------------------------------------------
 
 message FeatureFlagRow {
@@ -129,7 +129,7 @@ message FeatureUserOverride {
 }
 
 message FeatureFlagsProjectionUpsert {
-  string im_tenant_id = 1;   // "*" = 平台默认
+  string app_id = 1;   // "*" = 平台默认
   repeated FeatureFlagRow flags = 2;
   repeated FeatureUserOverride overrides = 3;
   uint64 version = 4;
@@ -159,8 +159,8 @@ message CredentialKey {
 
 // 全应用快照，事务中原子替换并保留版本水位；空keys是合法的全部撤销。
 // 控制面通常仅投递仍可能使用的Key；缺失Key必须拒绝，不回查Control或旧凭据。
-// app_id是永久运行租户映射，不是Organization主键，也不是假Environment。
-// 接收器必须验证签名worker、精确app租户范围、非零单调版本、绑定、重复key_id、
+// app_id是永久运行应用标识，不是Organization主键，也不是假Environment。
+// 接收器必须验证签名worker、精确应用范围、非零单调版本、绑定、重复key_id、
 // mode、材料长度、作用域和CIDR；默认最大1024项。旧/同版本不改变数据。
 // 不得将此消息或其Debug输出到普通日志；没有token、secret或pepper字段。
 message CredentialsProjectionUpsert {
@@ -234,11 +234,11 @@ message ProjectionAck {
 }
 
 message GetVersionsRequest {
-  repeated string im_tenant_ids = 1;  // 空 = 全部
+  repeated string app_ids = 1;  // 空 = 全部
 }
 
-message TenantVersions {
-  uint64 tenant_version = 1;    // 0 = 未投影
+message AppVersions {
+  uint64 app_version = 1;    // 0 = 未投影
   uint64 features_version = 2;  // 0 = 未投影 / 接收端不支持
   uint64 credentials_version = 3; // 空凭证快照也保留版本水位
   uint64 role_bundle_version = 4; // 只在 key = "*" 的条目上有意义;其余为 0
@@ -247,5 +247,5 @@ message TenantVersions {
 }
 
 message ProjectionVersions {
-  map<string, TenantVersions> versions = 1;  // key = im_tenant_id
+  map<string, AppVersions> versions = 1;  // key = app_id
 }

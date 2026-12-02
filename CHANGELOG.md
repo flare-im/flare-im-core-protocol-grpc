@@ -15,6 +15,22 @@
   `flare.control.v1.TenantProjection` / `ClientBuildStats` → `TenantProjectionService` / `ClientBuildStatsService`。
   生成的 Rust 模块与类型同步改名（如 `extension_plugin_server::ExtensionPlugin` →
   `extension_plugin_service_server::ExtensionPluginService`，`HookPluginClient` → `HookPluginServiceClient`）。
+- 数据面 tenant 统一改称 app（字段号不变，wire 上的全限定服务名、方法名、消息名与 JSON 名随之改变）：
+  - `flare.control.v1`：`TenantProjectionService` → `AppProjectionService`，`UpsertTenant` → `UpsertApp`；
+    `TenantProjectionUpsert` → `AppProjectionUpsert`，`TenantStatus`（`TENANT_STATUS_*`）→ `AppStatus`（`APP_STATUS_*`），
+    `TenantQuota` → `AppQuota`，`TenantVersions` → `AppVersions`（`tenant_version` → `app_version`）；
+    `im_tenant_id` → `app_id`（`AppProjectionUpsert`、`FeatureFlagsProjectionUpsert`），
+    `GetVersionsRequest.im_tenant_ids` → `app_ids`。
+  - `flare.capability.v1`：`SetTenantCapabilitySwitch` / `ListTenantCapabilitySwitches` / `GetTenantRuntime` →
+    `SetAppCapabilitySwitch` / `ListAppCapabilitySwitches` / `GetAppRuntime`（请求、响应消息同名改），
+    `TenantCapabilitySwitch` → `AppCapabilitySwitch`；`TenantNoticeService` → `AppNoticeService`，
+    `PublishTenantNoticeRequest/Response` → `PublishAppNoticeRequest/Response`；
+    `PluginRuntimeService.ApplyTenant(PluginTenantState) -> PluginTenantStateAck` →
+    `ApplyApp(PluginAppState) -> PluginAppStateAck`；`HookSelector.tenants` → `apps`；各消息的 `tenant_id` → `app_id`。
+    `HookInvocationContext` 原有的 `tenant_id`(6) 与 `app_id`(7) 是同一个应用，合并为 `app_id`(6)，字段 7 保留不用。
+  - `flare.online.v1`：`KickTenant(KickTenantRequest) -> KickTenantResponse` → `KickApp(KickAppRequest) -> KickAppResponse`，
+    `expected_tenant_version` → `expected_app_version`。
+  - `flare.media.v1`：`FileInfo.tenant` → `app`；其余 `tenant_id` → `app_id`（media、push、storage）。
 
 ## 2.3.0 — 未发布
 

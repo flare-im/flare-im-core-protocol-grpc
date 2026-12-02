@@ -46,7 +46,7 @@ service MessageSendService {
 // it takes no seq of a real conversation, never enters the conversation list and is not kept for
 // sync (`persistent` and `show_in_list` are forced to false). Callers: a Cell-signed `Service`
 // context (`x-flare-ctx`) whose actor is listed in `FLARE_CORE_TRUSTED_INTEGRATION_PRINCIPALS`; the
-// tenant comes from the signature only. No user PreSend runs.
+// app comes from the signature only. No user PreSend runs.
 service NotificationService {
   rpc SendNotification(SendNotificationRequest) returns (SendNotificationResponse);
 }

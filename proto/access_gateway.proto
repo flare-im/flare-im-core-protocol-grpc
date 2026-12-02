@@ -77,7 +77,7 @@ service AccessGatewayService {
   // 推送自定义数据（common.CustomData，不占会话 seq、不落事件表）
   rpc PushCustom(PushCustomRequest) returns (PushResponse);
   // Plugin realtime packet: written as DataPacket.capability to every connection of each listed
-  // user on this node, in the signed tenant. Online only: never stored, never pushed offline, at
+  // user on this node, in the signed app. Online only: never stored, never pushed offline, at
   // most once, no ACK. Same producer rule as the other Push RPCs (flare-push-worker).
   rpc PushCapability(PushCapabilityRequest) returns (PushResponse);
 
