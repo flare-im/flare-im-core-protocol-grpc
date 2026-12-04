@@ -50,8 +50,8 @@ message ConversationSummary {
   string avatar_url = 5;
   MessagePreview last_message = 6;
   uint32 unread_count = 7;
-  uint64 max_conversation_seq = 8;
-  uint64 last_read_seq = 9;
+  uint64 max_conversation_seq = 8 [jstype = JS_STRING];
+  uint64 last_read_seq = 9 [jstype = JS_STRING];
   bool is_muted = 10;
   bool is_pinned = 11;
   optional int64 mute_until = 12;
@@ -67,11 +67,11 @@ message ConversationSummary {
   /// 用户级：会话归档（飞书「完成」）
   bool is_archived = 20;
   /// 用户级设置版本（LWW；多端同步）
-  uint64 user_settings_version = 21;
+  uint64 user_settings_version = 21 [jstype = JS_STRING];
   /// 用户级草稿（多端同步）
   string draft = 22;
   /// 当前用户的历史可见边界：conversation_seq <= visible_after_conversation_seq 的消息不可见。
-  uint64 visible_after_conversation_seq = 23;
+  uint64 visible_after_conversation_seq = 23 [jstype = JS_STRING];
   /// Only play alerts for messages that mention the current user. Older servers omit this field.
   optional bool is_mention_only = 24;
   /// 大群里当前用户显式开启了「全部消息通知」（见 ConversationUserSettings.notify_all）。

@@ -35,6 +35,50 @@ service ConversationReadService {
   rpc ListConversationParticipants(ListConversationParticipantsRequest) returns (ListConversationParticipantsResponse);  // 分页获取会话参与者（唯一成员读路径）
 }
 
+service ConversationUserService {
+  rpc List(ListConversationsRequest) returns (ListConversationsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/conversations" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+  rpc ListParticipants(ListUserParticipantsRequest) returns (ListConversationParticipantsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/conversations/participants" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+}
+
+service ConversationServiceAccountService {
+  rpc ListParticipants(ListServiceParticipantsRequest) returns (ListConversationParticipantsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_SERVICE auth: AUTH_REQUIRED scope: SCOPE_APP app_param: "app_id"
+      permission: "platform.conversations.read"
+      http: { get: "/platform/v1/apps/{app_id}/conversations/{conversation_id}/participants" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 2000 max_body_bytes: 1024
+    };
+  }
+}
+
+message ListUserParticipantsRequest {
+  string conversation_id = 1;
+  string cursor = 2;
+  int32 limit = 3;
+}
+
+message ListServiceParticipantsRequest {
+  string app_id = 1;
+  string conversation_id = 2;
+  string cursor = 3;
+  int32 limit = 4;
+}
+
 // An external conversation owner can authorize disclosure of member identities.
 // The caller's verified user and app come from the forwarded signed context.
 service ConversationRosterPolicyService {
@@ -57,9 +101,23 @@ message CheckRosterVisibilityResponse {
 /// 发送者查看自己消息的「N 人未读 / 全部已读」与已读名单。
 service MessageReadReceiptService {
   // 群聊里调用者自己发送的一批消息的已读摘要
-  rpc GetMessageReadSummaries(GetMessageReadSummariesRequest) returns (GetMessageReadSummariesResponse);
+  rpc GetMessageReadSummaries(GetMessageReadSummariesRequest) returns (GetMessageReadSummariesResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/messages/read-summaries" body: "*" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 5000 max_body_bytes: 8192
+    };
+  }
   // 群聊里调用者自己发送的一条消息的已读或未读成员（分页）
-  rpc ListMessageReaders(ListMessageReadersRequest) returns (ListMessageReadersResponse);
+  rpc ListMessageReaders(ListMessageReadersRequest) returns (ListMessageReadersResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/messages/readers" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
 }
 
 /// ConversationInternalReadService：Cell 内服务以自己的身份**按用户**读（只读）。

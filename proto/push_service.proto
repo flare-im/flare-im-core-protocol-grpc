@@ -37,6 +37,72 @@ service PushService {
   rpc ReportPushReceipts(ReportPushReceiptsRequest) returns (ReportPushReceiptsResponse);
 }
 
+// The user and application come from the verified gateway context. The
+// revoke-only capability remains usable after the device has signed out.
+service PushUserService {
+  rpc RegisterDeviceToken(UserRegisterDeviceTokenRequest) returns (RegisterDevicePushTokenResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { put: "/api/v1/devices/{device_id}/push-token" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "user_commands" timeout_ms: 3000 max_body_bytes: 16384
+    };
+  }
+  rpc InspectDeviceBinding(UserInspectDeviceBindingRequest) returns (InspectDevicePushBindingResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/devices/{device_id}/push-token" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "user_reads" timeout_ms: 3000 max_body_bytes: 1024
+    };
+  }
+  rpc RevokeDeviceBinding(RevokeDevicePushBindingRequest) returns (RevokeDevicePushBindingResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_PUBLIC scope: SCOPE_DEPLOYMENT
+      http: { post: "/api/v1/push/bindings/revoke" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "user_commands" timeout_ms: 3000 max_body_bytes: 512
+    };
+  }
+  rpc ReportReceipts(UserReportPushReceiptsRequest) returns (ReportPushReceiptsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/push/receipts" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "user_commands" timeout_ms: 3000 max_body_bytes: 65536
+    };
+  }
+}
+
+message UserRegisterDeviceTokenRequest {
+  string device_id = 1;
+  string platform = 2;
+  // getui, fcm, apns or jpush
+  string provider = 3;
+  string token = 4;
+  string binding_id = 5;
+  string expected_version = 6;
+  int64 expires_at_ms = 7;
+  string app_bundle = 8;
+  string environment = 9;
+  string locale = 10;
+  string time_zone = 11;
+  string app_version = 12;
+  repeated string capabilities = 13;
+}
+
+message UserInspectDeviceBindingRequest {
+  string device_id = 1;
+  string provider = 2;
+  string binding_id = 3;
+}
+
+message UserReportPushReceiptsRequest {
+  string device_id = 1;
+  string app_version = 2;
+  repeated PushReceipt receipts = 3;
+}
+
 // Staff reads of push delivery decisions. The application comes from the
 // verified management context.
 service PushAdminService {
@@ -197,7 +263,7 @@ message RevokeDeviceBindingsResponse {
 message PushReceipt {
   string conversation_id = 1;
   string message_id = 2;
-  uint64 seq = 3;
+  uint64 seq = 3 [jstype = JS_STRING];
   string collapse_id = 4;
   // 载荷里的处置：loud、quiet、clear、badge_only、recall_replace、digest。
   string disposition = 5;

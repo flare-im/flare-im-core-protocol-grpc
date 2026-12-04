@@ -3,6 +3,8 @@ syntax = "proto3";
 package flare.media.v1;
 
 import "google/protobuf/timestamp.proto";
+import "google/api/httpbody.proto";
+import "gateway_options.proto";
 import "google/protobuf/empty.proto";
 import "errors.proto";
 import "metadata.proto";
@@ -42,6 +44,145 @@ service MediaService {
   rpc ProcessImage(ProcessImageRequest) returns (ProcessImageResponse);  // 图片处理
   rpc ProcessVideo(ProcessVideoRequest) returns (ProcessVideoResponse);  // 视频处理
   rpc GenerateUploadUrl(GenerateUploadUrlRequest) returns (GenerateUploadUrlResponse);  // 生成上传 URL
+}
+
+// End-user media operations with application and owner bound by the gateway context.
+service MediaUserService {
+  rpc ServeFile(ServeUserFileRequest) returns (stream google.api.HttpBody) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/medias/files/{file_id}" }
+      kind: KIND_QUERY response: RESPONSE_HTTP_BODY_STREAM
+      budget: "media_streams" timeout_ms: 120000 max_body_bytes: 1024
+    };
+  }
+  rpc GenerateUploadUrl(GenerateUploadUrlRequest) returns (GenerateUploadUrlResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/upload-url" body: "*" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "media_queries" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc InitiateDirectUpload(InitiateDirectUploadRequest) returns (InitiateDirectUploadResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/uploads/initiate" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc GetDirectUploadStatus(GetDirectUploadStatusRequest) returns (GetDirectUploadStatusResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/medias/uploads/status" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "media_queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+  rpc PresignDirectUploadParts(PresignDirectUploadPartsRequest) returns (PresignDirectUploadPartsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/uploads/presign-parts" body: "*" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "media_queries" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc CommitDirectUploadParts(CommitDirectUploadPartsRequest) returns (CommitDirectUploadPartsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/uploads/commit-parts" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc CompleteDirectUpload(CompleteDirectUploadRequest) returns (UploadFileResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/uploads/complete" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc AbortDirectUpload(AbortDirectUploadRequest) returns (AbortMultipartUploadResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/uploads/abort" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc GetFileUrl(GetFileUrlRequest) returns (GetFileUrlResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/file-url" body: "*" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "media_queries" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc GetFileInfo(GetFileInfoRequest) returns (GetFileInfoResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/medias/file-info" response_body: "info" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "media_queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+  rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { delete: "/api/v1/medias/file" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc CreateReference(CreateReferenceRequest) returns (CreateReferenceResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/references" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc DeleteReference(DeleteReferenceRequest) returns (DeleteReferenceResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { delete: "/api/v1/medias/references" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc ListReferences(ListReferencesRequest) returns (ListReferencesResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/medias/references" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "media_queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+  rpc ProcessImage(ProcessImageRequest) returns (ProcessImageResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/process-image" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  rpc ProcessVideo(ProcessVideoRequest) returns (ProcessVideoResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/process-video" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+}
+
+message ServeUserFileRequest {
+  string file_id = 1;
+  bool download = 2;
+  string content_type = 3 [json_name = "response-content-type"];
+  string cache_control = 4 [json_name = "response-cache-control"];
 }
 
 // ----------------------------------------------------------------------------
@@ -395,7 +536,7 @@ message GetFileUrlRequest {
   // Optional message-bound read; Media verifies the persisted attachment through
   // Storage Reader under the original signed User, never a client claim alone.
   string conversation_id = 11;
-  int64 message_seq = 12;
+  int64 message_seq = 12 [jstype = JS_STRING];
 
   reserved 7, 8;
   reserved "burn_protected", "burn_status";

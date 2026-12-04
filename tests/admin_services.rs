@@ -3,10 +3,8 @@
 //! 三个服务都是新增的独立服务；已有服务的方法集合不变，由各实现方继续编译来保证。
 
 use flare_grpc_proto::capability::{
-    AppCapabilitySwitch, GetAppRuntimeResponse, ListAppCapabilitySwitchesResponse,
-    capability_admin_service_server,
+    AdminAppRuntime, AppCapabilityState, AppCapabilityStates, capability_admin_service_server,
 };
-use flare_grpc_proto::control::AppStatus;
 use flare_grpc_proto::conversation::{
     AdminGetConversationRequest, AdminListConversationsRequest, AdminListParticipantsRequest,
     AdminListParticipantsResponse, conversation_admin_service_server,
@@ -90,11 +88,11 @@ fn admin_responses_keep_field_numbers() {
         vec![0x0a, 0x01, b'g', 0x1a, 0x01, b'n', 0x20, 0x01, 0x28, 0x03, 0x30, 0xc8, 0x01]
     );
 
-    let switches = ListAppCapabilitySwitchesResponse {
+    let switches = AppCapabilityStates {
         app_id: "t".into(),
-        switches: vec![AppCapabilitySwitch {
+        switches: vec![AppCapabilityState {
             capability_id: "c".into(),
-            enabled: true,
+            enabled: Some(true),
             updated_at: None,
         }],
     };
@@ -103,17 +101,16 @@ fn admin_responses_keep_field_numbers() {
         vec![0x0a, 0x01, b't', 0x12, 0x05, 0x0a, 0x01, b'c', 0x10, 0x01]
     );
 
-    let runtime = GetAppRuntimeResponse {
+    let runtime = AdminAppRuntime {
         app_id: "t".into(),
-        projected: true,
-        status: AppStatus::Suspended as i32,
-        version: 9,
+        projected: Some(true),
+        status: "suspended".into(),
+        version: "9".into(),
         ..Default::default()
     };
     assert_eq!(
         runtime.encode_to_vec(),
-        vec![0x0a, 0x01, b't', 0x10, 0x01, 0x20, 0x02, 0x38, 0x09]
+        b"\x0a\x01t\x10\x01\x22\x09suspended\x3a\x019".to_vec()
     );
-    // 未投影：空响应解码为零值，projected=false。
-    assert!(!GetAppRuntimeResponse::decode(&[][..]).unwrap().projected);
+    assert_eq!(AdminAppRuntime::decode(&[][..]).unwrap().projected, None);
 }

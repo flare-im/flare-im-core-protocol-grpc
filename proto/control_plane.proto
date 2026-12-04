@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package flare.control.v1;
 
+import "gateway_options.proto";
+
 option go_package = "github.com/flare-labs/flare/proto/control/v1;controlv1";
 
 // =============================================================================
@@ -167,6 +169,144 @@ message CredentialsProjectionUpsert {
   string app_id = 1;
   uint64 version = 2;
   repeated CredentialKey keys = 3;
+}
+
+// Private, deployment-scoped read API for the data-plane credential projection.
+// Both RPCs require a workload ticket for the credential snapshot audience.
+service GatewayCredentialSnapshotService {
+  rpc Snapshot(GatewayCredentialSnapshotRequest) returns (GatewayCredentialSnapshot);
+  rpc Watch(GatewayCredentialWatchRequest) returns (GatewayCredentialVersion);
+}
+
+message GatewayCredentialSnapshotRequest {
+  // Start with version 0 and an empty cursor. Subsequent pages require the first
+  // page's version. A change during pagination returns ABORTED.
+  uint64 version = 1;
+  string after_key_id = 2;
+}
+
+message GatewayCredentialSnapshot {
+  uint64 version = 1;
+  repeated GatewayCredentialGrant keys = 2;
+  // Empty on the last page. Treat the material as sensitive and never log it.
+  string next_key_id = 3;
+}
+
+message GatewayCredentialGrant {
+  string app_id = 1;
+  CredentialKey key = 2;
+}
+
+message GatewayCredentialWatchRequest {
+  uint64 after_version = 1;
+}
+
+message GatewayCredentialVersion {
+  // The source returns its current version at least every 20 seconds, even
+  // when it matches after_version.
+  uint64 version = 1;
+}
+
+// Only the application token authority publishes this material. The API and
+// signaling gateways use the same snapshot to verify user tokens locally.
+service ApplicationTokenMaterialService {
+  rpc Snapshot(ApplicationTokenSnapshotRequest) returns (ApplicationTokenSnapshot);
+  rpc Watch(GatewayCredentialWatchRequest) returns (GatewayCredentialVersion);
+}
+
+message ApplicationTokenSnapshotRequest {}
+
+message ApplicationTokenSnapshot {
+  uint64 version = 1;
+  repeated ApplicationVerificationKey keys = 2;
+  repeated ApplicationTokenRevocation revocations = 3;
+}
+
+message ApplicationVerificationKey {
+  string app_id = 1;
+  string issuer = 2;
+  string audience = 3;
+  string token_use = 4;
+  string key_id = 5;
+  bytes ed25519_public_key = 6;
+}
+
+message ApplicationTokenRevocation {
+  string app_id = 1;
+  string issuer = 2;
+  oneof target {
+    string token_id = 3;
+    string session_id = 4;
+    RevokedUserTokens user = 5;
+  }
+}
+
+message RevokedUserTokens {
+  string user_id = 1;
+  // Revoke tokens issued at or before this Unix timestamp in seconds.
+  int64 issued_at_or_before = 2;
+}
+
+// Application token exchange and refresh. The exchange secret is supplied by
+// the application backend. Issuance and revocation are bound to that application.
+service ApplicationTokenService {
+  rpc Issue(IssueApplicationTokenRequest) returns (IssuedApplicationToken) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_PUBLIC scope: SCOPE_DEPLOYMENT
+      http: { post: "/api/v1/auth/tokens" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "token_commands" timeout_ms: 5000 max_body_bytes: 4096
+    };
+  }
+  rpc Refresh(RefreshApplicationTokenRequest) returns (IssuedApplicationToken) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_PUBLIC scope: SCOPE_DEPLOYMENT
+      http: { post: "/api/v1/auth/tokens/refresh" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "token_commands" timeout_ms: 5000 max_body_bytes: 4096
+    };
+  }
+  rpc Revoke(RevokeApplicationTokensRequest) returns (RevokeApplicationTokensResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_PUBLIC scope: SCOPE_DEPLOYMENT
+      http: { post: "/api/v1/auth/revoke" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "token_commands" timeout_ms: 5000 max_body_bytes: 4096
+    };
+  }
+}
+
+message IssueApplicationTokenRequest {
+  string app_id = 1;
+  string user_id = 2;
+  string device_id = 3;
+  uint64 ttl_secs = 4;
+  string app_secret = 5;
+}
+
+message RefreshApplicationTokenRequest {
+  string refresh_token = 1;
+}
+
+message IssuedApplicationToken {
+  string token = 1;
+  uint64 expires_at = 2;
+  string user_id = 3;
+  string app_id = 4;
+  string device_id = 5;
+  string refresh_token = 6;
+  uint64 refresh_expires_at = 7;
+}
+
+message RevokeApplicationTokensRequest {
+  string app_id = 1;
+  string user_id = 2;
+  string app_secret = 3;
+}
+
+message RevokeApplicationTokensResponse {
+  bool revoked = 1;
+  string user_id = 2;
 }
 
 // JSON is the canonical flare-im-plugin-protocol PluginRuntimeSnapshot. Receivers

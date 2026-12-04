@@ -36,6 +36,80 @@ service OnlineService {
 }
 
 // Employee reads and commands run in the verified management application's scope.
+service OnlineUserService {
+  rpc GetPresence(GetUserPresenceRequest) returns (GetUserPresenceResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/presence/users/{user_id}" response_body: "presence" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+  rpc ListDevices(ListUserDevicesRequest) returns (ListUserDevicesResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/presence/users/{user_id}/devices" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+  rpc GetDevice(UserDeviceRequest) returns (GetDeviceResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/presence/devices/{device_id}" response_body: "device" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+  rpc BatchGetPresence(BatchGetUserPresenceRequest) returns (BatchGetUserPresenceResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/presence/users/batch" body: "*" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "queries" timeout_ms: 5000 max_body_bytes: 16384
+    };
+  }
+  rpc WatchPresence(WatchUserPresenceRequest) returns (WatchUserPresenceResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/presence/users/watch" body: "*" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "presence_watch" timeout_ms: 15000 max_body_bytes: 16384
+    };
+  }
+  rpc KickDevice(UserKickDeviceRequest) returns (KickDeviceResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/presence/devices/{device_id}/kick" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "presence_commands" timeout_ms: 5000 max_body_bytes: 4096
+    };
+  }
+  rpc Logout(UserLogoutRequest) returns (LogoutResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/presence/logout" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "presence_commands" timeout_ms: 5000 max_body_bytes: 1024
+    };
+  }
+}
+
+message UserDeviceRequest { string device_id = 1; }
+message UserKickDeviceRequest {
+  string device_id = 1;
+  string reason = 2;
+}
+message UserLogoutRequest { string conversation_id = 1; }
+message WatchUserPresenceRequest {
+  repeated string user_ids = 1;
+  optional string cursor = 2;
+}
+message WatchUserPresenceResponse {
+  optional string cursor = 1;
+  map<string, UserPresence> presences = 2;
+}
+
 service OnlineAdminService {
   rpc AdminListUserDevices(AdminListUserDevicesRequest) returns (AdminUserDevices) {
     option (flare.gateway.v1.route) = {
@@ -264,7 +338,7 @@ message DeviceInfo {
   string os_version = 4;  // 系统版本
   google.protobuf.Timestamp last_active_time = 5;  // 最后活跃时间
   flare.common.v1.DevicePriority priority = 6;  // 设备优先级（推送）
-  int64 token_version = 7;  // Token 版本
+  int64 token_version = 7 [jstype = JS_STRING];  // Token 版本
   flare.common.v1.ConnectionQuality connection_quality = 8;  // 链接质量
   string conversation_id = 9;  // 会话 ID
   string gateway_id = 10;  // 网关 ID（路由）

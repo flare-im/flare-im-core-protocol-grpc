@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package flare.message.v1;
 
+import "gateway_options.proto";
+
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "ack.proto";
@@ -38,6 +40,106 @@ service MessageSendService {
   rpc SendSystemMessage(SendSystemMessageRequest) returns (SendSystemMessageResponse);  // 系统消息
   rpc SendAck(SendAckRequest) returns (SendAckResponse);  // 上行客户端 ACK（↔ RouteAck）
   rpc SendCustomData(SendCustomDataRequest) returns (SendCustomDataResponse);  // 上行 CustomData（↔ RouteData）
+}
+
+service MessageUserService {
+  rpc Send(SendUserMessageRequest) returns (SendUserMessageResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/messages/send" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "message_commands" timeout_ms: 5000 max_body_bytes: 131072
+    };
+  }
+}
+
+service MessageServiceAccountService {
+  rpc SendSystem(SendServiceSystemMessageRequest) returns (SendServiceSystemMessageResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_SERVICE auth: AUTH_REQUIRED scope: SCOPE_APP app_param: "app_id"
+      permission: "platform.messages.send"
+      http: { post: "/platform/v1/apps/{app_id}/conversations/{conversation_id}/system-messages" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "message_commands" timeout_ms: 2000 max_body_bytes: 65536
+    };
+  }
+}
+
+service MessageUserActionService {
+  rpc Recall(RecallUserMessageRequest) returns (RecallMessageResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/messages/recall" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "message_commands" timeout_ms: 5000 max_body_bytes: 4096
+    };
+  }
+}
+
+service MessageUserEventService {
+  rpc ExecuteCustomEvent(ExecuteUserCustomEventRequest) returns (ExecuteUserCustomEventResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/messages/events/custom" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "message_commands" timeout_ms: 5000 max_body_bytes: 131072
+    };
+  }
+}
+
+message RecallUserMessageRequest {
+  string conversation_id = 1;
+  string message_id = 2;
+}
+
+message ExecuteUserCustomEventRequest {
+  string conversation_id = 1;
+  string namespace = 2;
+  string name = 3;
+  string version = 4;
+  flare.gateway.v1.JsonValue payload = 5;
+  map<string, string> attributes = 6;
+  string event_id = 7;
+  string svid = 8;
+}
+
+message ExecuteUserCustomEventResponse {
+  string event_id = 1;
+  bool success = 2;
+}
+
+message SendUserMessageRequest {
+  string conversation_id = 1;
+  // Stable application-generated identifier. Reuse it after a retryable failure.
+  string client_msg_id = 2;
+  flare.gateway.v1.JsonValue content = 3;
+  flare.common.v1.MessageType message_type = 4;
+  flare.common.v1.ConversationType conversation_type = 5;
+  string channel_id = 6;
+  string sender_name = 7;
+  string sender_avatar = 8;
+  string svid = 9;
+}
+
+message SendUserMessageResponse {
+  string server_msg_id = 1;
+  string seq = 2;
+  bool success = 3;
+  string client_msg_id = 4;
+}
+
+message SendServiceSystemMessageRequest {
+  string app_id = 1;
+  string conversation_id = 2;
+  string client_msg_id = 3;
+  string kind = 4;
+  string body = 5;
+}
+
+message SendServiceSystemMessageResponse {
+  bool accepted = 1;
+  string message_id = 2;
+  string client_msg_id = 3;
 }
 
 // NotificationService: a notice to user inboxes (`inbox:<user_id>`), the channel for notices that
