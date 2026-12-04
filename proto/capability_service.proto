@@ -7,6 +7,7 @@ import "google/protobuf/any.proto";
 import "errors.proto";
 import "metadata.proto";
 import "control_plane.proto";
+import "gateway_options.proto";
 
 // =============================================================================
 // gRPC 服务（置顶：先见 API 面，再读 message / enum）
@@ -47,6 +48,83 @@ service PluginResourceBackendService {
 service CapabilityAdminService {
   rpc ListAppCapabilitySwitches(ListAppCapabilitySwitchesRequest) returns (ListAppCapabilitySwitchesResponse);
   rpc GetAppRuntime(GetAppRuntimeRequest) returns (GetAppRuntimeResponse);
+}
+
+// Plugin packages are staged in the registry's private object store. An authenticated caller
+// uploads via a signed URL and sends only the content reference to this service.
+// UNAVAILABLE / CORE_PLUGIN_PACKAGE_REGISTRATION_UNAVAILABLE means registration is disabled.
+// Retry after it is enabled. UNAVAILABLE / CORE_PLUGIN_PACKAGE_STAGING_UNAVAILABLE means
+// the configured staging store failed temporarily and the caller may retry with backoff.
+service PluginPackageAdminService {
+  rpc PrepareUpload(PluginPackageReference) returns (PluginPackageUpload) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:plugins:deployment:write" kind: KIND_QUERY
+      budget: "package_uploads" timeout_ms: 5000 max_body_bytes: 2048 response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/deployment/plugin-registry/uploads" body: "*" }
+    };
+  }
+
+  // Read-only verification for deployment workloads.
+  rpc VerifyPackage(PluginPackageReference) returns (PluginPackageVersion);
+
+  rpc RegisterPackage(RegisterPluginPackageRequest) returns (PluginPackageVersion) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:plugins:deployment:write" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "package_uploads" timeout_ms: 30000 max_body_bytes: 4096
+      max_response_bytes: 50331648 response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/deployment/plugin-registry/versions" body: "*" }
+    };
+  }
+}
+
+// The object key is derived by Core. Values never supply a URL or a bucket.
+message PluginPackageReference {
+  string sha256 = 1; // 64 lowercase hexadecimal digits.
+  uint32 size_bytes = 2; // The byte length of the uploaded package (1 to 33554432).
+}
+
+message PluginPackageUpload {
+  string url = 1;
+  map<string, string> headers = 2; // Required PUT headers.
+  uint32 expires_in = 3; // Seconds.
+}
+
+message RegisterPluginPackageRequest {
+  PluginPackageReference package = 1;
+  // For workload calls. Staff audit reasons come from the signed context.
+  optional string audit_reason = 2;
+  optional string audit_operator = 3; // Claimed operator of the authenticated workload.
+}
+
+message PluginPackageAsset {
+  string path = 1;
+  string digest = 2;
+  string media_type = 3;
+  uint32 size = 4;
+}
+
+message PluginPackageVersion {
+  string plugin_id = 1;
+  string plugin_version = 2;
+  string display_name = 3;
+  string publisher_id = 4;
+  string manifest_digest = 5;
+  string kind = 6;
+  bool published = 7;
+  bool revoked = 8;
+  bool suspended = 9;
+  int64 created_at = 10; // Milliseconds since the Unix epoch.
+  int64 updated_at = 11; // Milliseconds since the Unix epoch.
+  string manifest_json = 12;
+  string key_id = 13;
+  string signature = 14;
+  optional string readme = 15;
+  optional string changelog = 16;
+  repeated PluginPackageAsset assets = 17;
+  optional bool created = 18;
 }
 
 // 应用配置变更通知（通用原语）。业务服务提交了某个应用的配置读模型后，发布「这个 topic 前进到

@@ -97,6 +97,10 @@ pub mod google {
     }
 }
 
+/// Signature scope of a staff request addressed to the Core management HTTP gateway.
+pub const CORE_MANAGEMENT_HTTP_AUDIENCE: &str = "flare-core-management";
+pub const CORE_MANAGEMENT_HTTP_PURPOSE: &str = "staff_http_context";
+
 /// Build-time descriptors, including custom HTTP and gateway method options.
 pub const FILE_DESCRIPTOR_SET: &[u8] = tonic::include_file_descriptor_set!("grpc_descriptor");
 

@@ -65,6 +65,8 @@ message Route {
   Response response = 12;
   // Exactly one HTTP binding; use another entry to expose another binding.
   google.api.HttpRule http = 13;
+  // Per-message gRPC response limit. Zero keeps the standard 4 MiB limit.
+  uint32 max_response_bytes = 14;
 }
 
 // Unary redirect response or a first-frame HttpBody extension.
