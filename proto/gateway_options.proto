@@ -35,6 +35,8 @@ message Route {
   enum Requirement {
     REQUIREMENT_NONE = 0;
     REQUIREMENT_REQUIRED = 1;
+    // The owning command may require a stated reason based on its input or state.
+    REQUIREMENT_OPTIONAL = 2;
   }
   enum Response {
     RESPONSE_JSON = 0;
