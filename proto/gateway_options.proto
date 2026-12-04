@@ -67,10 +67,19 @@ message Route {
   google.api.HttpRule http = 13;
   // Per-message gRPC response limit. Zero keeps the standard 4 MiB limit.
   uint32 max_response_bytes = 14;
+  // Pass the bounded, optional x-flare-staff-reauth proof to the owning service.
+  // Staff context supplies identity. The owning service validates this separate proof.
+  bool staff_reauthentication = 15;
 }
 
 // Unary redirect response or a first-frame HttpBody extension.
 message HttpRedirect {
   string location = 1;
   uint32 status = 2;
+}
+
+// An application-defined JSON value. HTTP uses the value directly in a singular top-level field.
+// gRPC carries its UTF-8 JSON encoding, preserving exact integer values.
+message JsonValue {
+  bytes utf8 = 1;
 }

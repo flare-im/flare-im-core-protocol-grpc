@@ -80,6 +80,47 @@ service PluginPackageAdminService {
   }
 }
 
+// Staff operations authorized by the installed plugin's manifest.
+service PluginInvocationAdminService {
+  rpc Query(PluginAdminCall) returns (PluginAdminAnswer) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "plugin:{plugin_id}:{permission}" kind: KIND_QUERY
+      budget: "plugin_admin" timeout_ms: 4000 max_body_bytes: 16384
+      response: RESPONSE_API_JSON staff_reauthentication: true
+      http: { post: "/api/v1/admin/plugin-admin/{plugin_id}/{permission}/query" body: "*" }
+    };
+  }
+  rpc Dispatch(PluginAdminCall) returns (PluginAdminAnswer) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "plugin:{plugin_id}:{permission}" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "plugin_admin" timeout_ms: 4000 max_body_bytes: 16384
+      response: RESPONSE_API_JSON staff_reauthentication: true
+      http: { post: "/api/v1/admin/plugin-admin/{plugin_id}/{permission}/dispatch" body: "*" }
+    };
+  }
+}
+
+message PluginAdminCall {
+  string plugin_id = 1;
+  string permission = 2;
+  string operation = 3;
+  flare.gateway.v1.JsonValue input = 4;
+}
+
+message PluginAdminAnswer {
+  string app_id = 1;
+  string plugin_id = 2;
+  string operation = 3;
+  string request_id = 4;
+  optional bool success = 5;
+  flare.gateway.v1.JsonValue data = 6;
+  optional string error_code = 7;
+  optional string error_message = 8;
+}
+
 // The object key is derived by Core. Values never supply a URL or a bucket.
 message PluginPackageReference {
   string sha256 = 1; // 64 lowercase hexadecimal digits.
