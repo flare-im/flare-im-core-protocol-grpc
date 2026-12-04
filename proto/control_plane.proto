@@ -3,6 +3,7 @@ syntax = "proto3";
 package flare.control.v1;
 
 import "gateway_options.proto";
+import "auth_revoke.proto";
 
 option go_package = "github.com/flare-labs/flare/proto/control/v1;controlv1";
 
@@ -207,11 +208,28 @@ message GatewayCredentialVersion {
   uint64 version = 1;
 }
 
-// Only the application token authority publishes this material. The API and
-// signaling gateways use the same snapshot to verify user tokens locally.
+// The Core projection owner supplies both gateways with material for local verification.
 service ApplicationTokenMaterialService {
   rpc Snapshot(ApplicationTokenSnapshotRequest) returns (ApplicationTokenSnapshot);
   rpc Watch(GatewayCredentialWatchRequest) returns (GatewayCredentialVersion);
+}
+
+// App-scoped publisher tickets authorize immutable keys and terminal retirement.
+service ApplicationTokenProjectionService {
+  rpc RegisterVerificationKey(RegisterApplicationVerificationKeyRequest) returns (ProjectionAck);
+  rpc RetireVerificationKey(RetireApplicationVerificationKeyRequest) returns (ProjectionAck);
+  // Online forwards the original signed identity-revocation intent before applying connection effects.
+  rpc RecordSessionRevocation(flare.auth_revoke.v1.RevokeIdentitySessionsRequest) returns (ProjectionAck);
+}
+
+message RegisterApplicationVerificationKeyRequest {
+  ApplicationVerificationKey key = 1;
+}
+
+message RetireApplicationVerificationKeyRequest {
+  string app_id = 1;
+  string issuer = 2;
+  string key_id = 3;
 }
 
 message ApplicationTokenSnapshotRequest {}
@@ -233,11 +251,13 @@ message ApplicationVerificationKey {
 
 message ApplicationTokenRevocation {
   string app_id = 1;
+  // Empty applies to every issuer for the application.
   string issuer = 2;
   oneof target {
     string token_id = 3;
     string session_id = 4;
     RevokedUserTokens user = 5;
+    RevokedUserTokens unbound_user = 6;
   }
 }
 
