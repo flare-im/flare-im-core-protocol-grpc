@@ -72,6 +72,9 @@ message Route {
   // Pass the bounded, optional x-flare-staff-reauth proof to the owning service.
   // Staff context supplies identity. The owning service validates this separate proof.
   bool staff_reauthentication = 15;
+  // On a protected application staff route, pass only these additional permission
+  // codes that the employee actually holds for the application in the signed context.
+  repeated string additional_staff_permissions = 16;
 }
 
 // Unary redirect response or a first-frame HttpBody extension.
