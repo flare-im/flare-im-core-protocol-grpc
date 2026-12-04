@@ -19,8 +19,6 @@ import "message.proto";
 
 // MediaService：上传/分片/引用/访问/删除/图片视频处理/ACL/桶
 service MediaService {
-  rpc GetAdminUploadPolicy(AdminUploadPolicyRequest) returns (AdminUploadPolicyResponse);
-  rpc AdminInitiateDirectUpload(AdminInitiateDirectUploadRequest) returns (InitiateDirectUploadResponse);
   rpc ValidateApplicationMedia(ValidateApplicationMediaRequest) returns (ValidateApplicationMediaResponse);
   rpc ResolveApplicationAvatarMedia(ResolveApplicationAvatarMediaRequest) returns (GetFileUrlResponse);
   rpc UploadFile(stream UploadFileRequest) returns (UploadFileResponse);  // 流式上传
@@ -37,17 +35,13 @@ service MediaService {
   rpc CreateReference(CreateReferenceRequest) returns (CreateReferenceResponse);  // 创建引用
   rpc DeleteReference(DeleteReferenceRequest) returns (DeleteReferenceResponse);  // 删除引用
   rpc ListReferences(ListReferencesRequest) returns (ListReferencesResponse);  // 列出引用
-  rpc CleanupOrphanedAssets(CleanupOrphanedAssetsRequest) returns (CleanupOrphanedAssetsResponse);  // 清理孤儿资源
   rpc GetFileUrl(GetFileUrlRequest) returns (GetFileUrlResponse);  // 获取 URL
   rpc GetFileInfo(GetFileInfoRequest) returns (GetFileInfoResponse);  // 获取文件信息
   rpc DownloadFile(DownloadFileRequest) returns (stream DownloadFileChunk);  // 下载文件内容
   rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse);  // 删除文件
   rpc ProcessImage(ProcessImageRequest) returns (ProcessImageResponse);  // 图片处理
   rpc ProcessVideo(ProcessVideoRequest) returns (ProcessVideoResponse);  // 视频处理
-  rpc SetObjectAcl(SetObjectAclRequest) returns (google.protobuf.Empty);  // 设置 ACL
-  rpc ListObjects(ListObjectsRequest) returns (ListObjectsResponse);  // 列出对象
   rpc GenerateUploadUrl(GenerateUploadUrlRequest) returns (GenerateUploadUrlResponse);  // 生成上传 URL
-  rpc DescribeBucket(DescribeBucketRequest) returns (DescribeBucketResponse);  // 描述桶
 }
 
 // ----------------------------------------------------------------------------
@@ -93,21 +87,6 @@ enum MediaPurpose {
   MEDIA_PURPOSE_IMAGE = 2;
 }
 
-message AdminUploadPolicyRequest { MediaPurpose purpose = 1; }
-message AdminUploadPolicyResponse {
-  string app_id = 1;
-  MediaPurpose purpose = 2;
-  uint64 max_bytes = 3;
-  repeated string allowed_mime_types = 4;
-  uint64 max_pixels = 5;
-  uint32 max_dimension = 6;
-}
-message AdminInitiateDirectUploadRequest {
-  string file_name = 1;
-  string mime_type = 2;
-  int64 file_size = 3;
-  MediaPurpose purpose = 4;
-}
 message ValidateApplicationMediaRequest {
   string file_id = 1;
   MediaPurpose purpose = 2;
@@ -158,10 +137,6 @@ message MediaReferenceInfo {
 }
 
 // 访问控制条目
-message AccessControlEntry {
-  string principal = 1;  // Explicit application User: user:<id>; no role/app wildcard.
-  repeated string permissions = 2;  // Exactly [read]; no write/delete/manage grant.
-}
 
 // ----------------------------------------------------------------------------
 // 上传与分片
@@ -402,18 +377,8 @@ message ListReferencesResponse {
 }
 
 // 清理孤儿资源请求
-message CleanupOrphanedAssetsRequest {
-  uint32 limit = 1;  // 最多处理条数
-  bool dry_run = 4;  // 是否仅模拟
-}
 
 // 清理孤儿资源响应
-message CleanupOrphanedAssetsResponse {
-  repeated string file_ids = 1;  // 已清理文件 ID 列表
-  bool success = 2;  // 是否成功
-  string error_message = 3;  // 错误信息
-  uint32 scanned = 5;  // 扫描数
-}
 
 // ----------------------------------------------------------------------------
 // 访问与删除
@@ -586,25 +551,10 @@ message ProcessVideoResponse {
 }
 
 // 设置对象 ACL 请求
-message SetObjectAclRequest {
-  string file_id = 1;  // 文件 ID
-  repeated AccessControlEntry entries = 4;  // ACL 条目
-}
 
 // 列出对象请求
-message ListObjectsRequest {
-  string bucket = 3;  // 桶名
-  string prefix = 4;  // 前缀
-  flare.common.v1.Pagination pagination = 5;  // 分页
-  repeated flare.common.v1.FilterExpression filters = 6;  // 过滤
-  repeated flare.common.v1.SortExpression sort = 7;  // 排序
-}
 
 // 列出对象响应
-message ListObjectsResponse {
-  repeated FileInfo files = 1;  // 文件列表
-  flare.common.v1.Pagination pagination = 2;
-}
 
 // 生成上传 URL 请求
 message GenerateUploadUrlRequest {
@@ -622,18 +572,8 @@ message GenerateUploadUrlResponse {
 }
 
 // 描述桶请求
-message DescribeBucketRequest {
-  string bucket = 3;  // 桶名
-}
 
 // 描述桶响应
-message DescribeBucketResponse {
-  string bucket = 1;  // 桶名
-  string region = 2;  // 区域
-  string storage_class = 3;  // 存储类型
-  bool versioning_enabled = 4;  // 是否开启版本
-  map<string, string> metadata = 5;  // 扩展
-}
 
 // ----------------------------------------------------------------------------
 // SDK 文件媒体消息辅助模型（用于消息内容渲染与二次上传编排）

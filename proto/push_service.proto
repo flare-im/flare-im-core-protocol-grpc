@@ -6,6 +6,7 @@ import "errors.proto";
 import "data.proto";
 import "message.proto";
 import "topic_envelope.proto";
+import "gateway_options.proto";
 
 // =============================================================================
 // PushService：业务侧推送入口（消息 / 通知 + 可选最小任务状态）
@@ -36,14 +37,19 @@ service PushService {
   rpc ReportPushReceipts(ReportPushReceiptsRequest) returns (ReportPushReceiptsResponse);
 }
 
-// PushAdminService：管理员只读入口（Console → admin-gateway → Push Proxy）。
-// authorization 携带 admin-gateway 原样转发的 Staff `x-flare-ctx`（网关 admin 分区签，kid=gateway，
-// 权限码 core:users:read）；应用只取自已验证的令牌，请求体不带 app_id。
-// 单独成服务而不是往 PushService 里加方法：管理员令牌与内部工作负载身份分开校验，已有 PushService
-// 实现也不需要跟着改。
+// Staff reads of push delivery decisions. The application comes from the
+// verified management context.
 service PushAdminService {
   // 一个用户的推送决策链（24 小时留存）：给了 message_id 时只查这一条，否则查最近的 limit 条。
-  rpc AdminQueryPushTrace(AdminQueryPushTraceRequest) returns (AdminQueryPushTraceResponse);
+  rpc AdminQueryPushTrace(AdminQueryPushTraceRequest) returns (AdminQueryPushTraceResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/admin/users/{user_id}/push-traces" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      permission: "core:users:read"
+      budget: "management_reads" timeout_ms: 3000 max_body_bytes: 1024
+    };
+  }
 }
 
 enum DevicePushProvider {
@@ -223,7 +229,7 @@ message ReportPushReceiptsResponse {
 message AdminQueryPushTraceRequest {
   string user_id = 1;
   optional string message_id = 2;
-  uint32 limit = 3;
+  optional uint32 limit = 3;
 }
 
 // 决策链里的一条记录：哪个环节（route、handoff、decide、gate、task、vendor、receipt、correction）、
@@ -246,6 +252,7 @@ message PushTraceView {
 // 按开始时间从新到旧；查一条消息而它已过期时为空。
 message AdminQueryPushTraceResponse {
   repeated PushTraceView traces = 1;
+  string user_id = 2;
 }
 
 message PushOptions {

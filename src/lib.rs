@@ -207,14 +207,14 @@ pub use storage::{
 
 pub use media::{
     AbortMultipartUploadRequest, AbortMultipartUploadResponse, AccessControlEntry,
-    CleanupOrphanedAssetsRequest, CleanupOrphanedAssetsResponse, CompleteMultipartUploadRequest,
+    CleanupOrphanedAssetsResponse, CompleteMultipartUploadRequest,
     CompressOperation, CompressVideoOperation, CreateReferenceRequest, CreateReferenceResponse,
     DeleteFileRequest as MediaDeleteFileRequest, DeleteFileResponse as MediaDeleteFileResponse,
-    DeleteReferenceRequest, DeleteReferenceResponse, DescribeBucketRequest, DescribeBucketResponse,
+    DeleteReferenceRequest, DeleteReferenceResponse, DescribeBucketRequest,
     FileInfo, GenerateUploadUrlRequest, GenerateUploadUrlResponse, GetFileInfoRequest,
     GetFileInfoResponse, GetFileUrlRequest, GetFileUrlResponse, ImageOperation,
-    InitiateMultipartUploadRequest, InitiateMultipartUploadResponse, ListObjectsRequest,
-    ListObjectsResponse, ListReferencesRequest, ListReferencesResponse, MediaReferenceInfo,
+    InitiateMultipartUploadRequest, InitiateMultipartUploadResponse,
+    ListReferencesRequest, ListReferencesResponse, MediaReferenceInfo,
     ProcessImageRequest, ProcessImageResponse, ProcessVideoRequest, ProcessVideoResponse,
     ResizeOperation, SetObjectAclRequest, SubtitleBurnOperation, ThumbnailOperation,
     UploadFileMetadata, UploadFileRequest, UploadFileResponse, UploadMultipartChunkRequest,

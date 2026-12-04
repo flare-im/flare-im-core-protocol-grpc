@@ -11,7 +11,7 @@ option go_package = "github.com/flare-labs/flare/proto/control/v1;controlv1";
 // flare-im-core 的 capability 进程)各实现一份本服务,只负责把投影落到本地表并按
 // version 幂等:收到的 version 小于等于本地已有版本即丢弃并返回当前版本。
 //
-// 核只有能力开关(CapabilityService.SetAppCapabilitySwitch),不消费功能开关投影:
+// 核只有能力开关(CapabilityAdminService.SetAppCapabilitySwitch),不消费功能开关投影:
 // 核对 UpsertFeatureFlags 返回 UNIMPLEMENTED。
 //
 // app_id 是数据面通用的应用 ID(默认应用 "0");拥有应用的后台租户只以 tenant_id 出现在

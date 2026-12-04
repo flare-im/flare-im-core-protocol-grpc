@@ -1,0 +1,204 @@
+syntax = "proto3";
+
+package flare.storage.v1;
+
+import "gateway_options.proto";
+import "storage_service.proto";
+
+// App-scoped staff reads of the storage projection and export acceptance.
+service StorageAdminService {
+  rpc Search(AdminMessageQueryRequest) returns (AdminMessagePage) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:messages:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 32768
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/messages/query" body: "*" }
+    };
+  }
+  rpc Get(AdminMessageDetailRequest) returns (AdminMessageDetail) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:messages:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/messages/{message_id}" }
+    };
+  }
+  rpc ListEvents(AdminMessageEventsRequest) returns (AdminMessageEventsPage) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:messages:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/messages/{message_id}/events" }
+    };
+  }
+  rpc ListWriteLedger(AdminMessageWriteLedgerRequest) returns (AdminMessageWriteLedgerPage) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:messages:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 32768
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/messages/write-ledger/query" body: "*" }
+    };
+  }
+  rpc Export(AdminMessageExportRequest) returns (ExportMessagesResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:messages:export" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 32768
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/messages/export" body: "*" }
+    };
+  }
+}
+
+message AdminMessageQueryRequest {
+  optional string conversation_id = 1;
+  optional string message_id = 2;
+  optional string sender_id = 3;
+  optional string channel_id = 4;
+  optional string client_msg_id = 5;
+  optional int32 message_type = 6;
+  optional int32 conversation_type = 7;
+  optional int32 source = 8;
+  optional int32 status = 9;
+  optional bool is_recalled = 10;
+  optional string after_seq = 11;
+  optional string before_seq = 12;
+  optional int64 start_time = 13;
+  optional int64 end_time = 14;
+  optional string cursor = 15;
+  optional int32 limit = 16;
+}
+
+message AdminMessagePage {
+  repeated AdminMessage messages = 1;
+  bool has_more = 2;
+  optional string next_cursor = 3;
+  int32 limit = 4;
+  int64 total_size = 5;
+}
+
+message AdminMessageEventsRequest {
+  string message_id = 1;
+  optional string event_types = 2;
+  optional string cursor = 3;
+  optional int32 limit = 4;
+}
+
+message AdminMessageExportRequest {
+  string conversation_id = 1;
+  optional string sender_id = 2;
+  optional string message_id = 3;
+  optional string client_msg_id = 4;
+  optional string channel_id = 5;
+  optional int32 message_type = 6;
+  optional int32 source = 7;
+  optional int32 status = 8;
+  optional bool is_recalled = 9;
+  optional string after_seq = 10;
+  optional string before_seq = 11;
+  optional int64 start_time = 12;
+  optional int64 end_time = 13;
+}
+
+message AdminMessageDetail {
+  AdminMessage message = 1;
+}
+
+message AdminMessageDetailRequest {
+  string message_id = 1;
+}
+
+message AdminMessageEventsPage {
+  repeated AdminMessageEvent events = 1;
+  bool has_more = 2;
+  optional string next_cursor = 3;
+  int32 limit = 4;
+  int64 total_size = 5;
+}
+
+message AdminMessageWriteLedgerRequest {
+  optional string app_id = 1;
+  optional string server_id = 2;
+  optional string conversation_id = 3;
+  optional string write_state = 4;
+  optional bool failed_only = 5;
+  optional int64 updated_after = 6;
+  optional int64 updated_before = 7;
+  optional string cursor = 8;
+  optional int32 limit = 9;
+}
+
+message AdminMessageWriteLedgerPage {
+  repeated AdminMessageWriteLedgerEntry entries = 1;
+  bool has_more = 2;
+  optional string next_cursor = 3;
+  int32 limit = 4;
+  int64 total_size = 5;
+}
+
+message AdminMessageWriteLedgerEntry {
+  string app_id = 1;
+  string server_id = 2;
+  string conversation_id = 3;
+  string seq = 4;
+  string write_state = 5;
+  optional int64 archive_persisted_at = 6;
+  optional int64 storage_persisted_at = 7;
+  optional int64 wal_cleaned_at = 8;
+  optional int64 ack_published_at = 9;
+  optional int64 failed_at = 10;
+  optional string last_error = 11;
+  int64 created_at = 12;
+  int64 updated_at = 13;
+}
+
+message AdminMessageEvent {
+  string event_id = 1;
+  string conversation_id = 2;
+  string conversation_seq = 3;
+  int32 event_type = 4;
+  int64 created_at = 5;
+  optional string request_id = 6;
+  string payload_kind = 7;
+}
+
+message AdminMessage {
+  string server_id = 1;
+  string conversation_id = 2;
+  string client_msg_id = 3;
+  string sender_id = 4;
+  int32 source = 5;
+  string conversation_seq = 6;
+  optional string message_seq = 7;
+  int64 created_at = 8;
+  int32 conversation_type = 9;
+  int32 message_type = 10;
+  int32 status = 11;
+  string channel_id = 12;
+  optional string sender_name = 13;
+  optional string sender_avatar = 14;
+  string content_kind = 15;
+  string content_state = 16;
+  AdminMessageBody content = 17;
+  map<string, string> attributes = 18;
+  repeated string extension_keys = 19;
+}
+
+message AdminMessageAttachment {
+  string file_id = 1;
+  string kind = 2;
+  string name = 3;
+  string mime_type = 4;
+  int64 size = 5;
+}
+
+message AdminMessageBody {
+  string text = 1;
+  repeated AdminMessageAttachment attachments = 2;
+  bool truncated = 3;
+}

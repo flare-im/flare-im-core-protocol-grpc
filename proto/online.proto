@@ -7,6 +7,7 @@ option go_package = "github.com/flare-labs/flare/proto/signaling/online/v1;onlin
 import "google/protobuf/timestamp.proto";
 import "errors.proto";
 import "metadata.proto";
+import "gateway_options.proto";
 
 // =============================================================================
 // OnlineService（连接生命周期、在线状态、设备）
@@ -29,19 +30,102 @@ service OnlineService {
   rpc BatchGetUserPresence(BatchGetUserPresenceRequest) returns (BatchGetUserPresenceResponse);  // 批量在线状态
   rpc SubscribeUserPresence(SubscribeUserPresenceRequest) returns (stream UserPresenceEvent);  // 订阅用户状态流
   rpc ListUserDevices(ListUserDevicesRequest) returns (ListUserDevicesResponse);  // 用户设备列表
-  rpc KickDevice(KickDeviceRequest) returns (KickDeviceResponse);  // Console 管理员踢设备（control token）
   rpc SelfKickDevice(KickDeviceRequest) returns (KickDeviceResponse);  // 用户仅踢自己当前应用的设备（signed User context）
   rpc KickApp(KickAppRequest) returns (KickAppResponse);  // 踢出整个应用的全部连接(按 app:sessions 索引分页)
   rpc GetDevice(GetDeviceRequest) returns (GetDeviceResponse);  // 查询设备
 }
 
-// OnlineAdminService：管理员只读入口（Console → admin-gateway → Online）。
-// authorization 携带 admin-gateway 原样转发的 admin 令牌（aud=flare-core-admin、token_use=admin、
-// 员工主体、具体应用）；应用只取自已验证的令牌，请求体不带 app_id。
-// 单独成服务而不是往 OnlineService 里加方法：已有 OnlineService 实现不需要跟着改。
+// Employee reads and commands run in the verified management application's scope.
 service OnlineAdminService {
-  rpc AdminListUserDevices(AdminListUserDevicesRequest) returns (ListUserDevicesResponse);  // 令牌应用下某用户的在线设备
-  rpc AdminGetUserPresence(AdminGetUserPresenceRequest) returns (GetUserPresenceResponse);  // 令牌应用下某用户的在线状态
+  rpc AdminListUserDevices(AdminListUserDevicesRequest) returns (AdminUserDevices) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:users:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      http: { get: "/api/v1/admin/users/{user_id}/devices" }
+    };
+  }
+  rpc AdminGetUserPresence(AdminGetUserPresenceRequest) returns (AdminUserPresence) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:users:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      http: { get: "/api/v1/admin/users/{user_id}/presence" }
+    };
+  }
+  rpc AdminKickUser(AdminKickUserRequest) returns (AdminUserKickResult) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:users:kick" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      idempotency: REQUIREMENT_REQUIRED audit_reason: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 10000 max_body_bytes: 1024
+      http: { post: "/api/v1/admin/users/{user_id}/kick" }
+    };
+  }
+  rpc AdminKickDevice(AdminKickDeviceRequest) returns (AdminDeviceKickResult) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:users:kick" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      idempotency: REQUIREMENT_REQUIRED audit_reason: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1024
+      http: { post: "/api/v1/admin/users/{user_id}/devices/{device_id}/kick" }
+    };
+  }
+  rpc AdminKickApp(AdminKickAppRequest) returns (AdminAppKickResult) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:app:kick" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      idempotency: REQUIREMENT_REQUIRED audit_reason: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 15000 max_body_bytes: 1024
+      http: { post: "/api/v1/admin/app/kick-all" }
+    };
+  }
+}
+
+message AdminDevice {
+  string device_id = 1;
+  string platform = 2;
+  string model = 3;
+  string os_version = 4;
+  string priority = 5;
+  string token_version = 6;
+  optional int64 last_active_at = 7; // Unix milliseconds.
+  string gateway_id = 8;
+  string server_id = 9;
+}
+
+message AdminUserDevices {
+  string user_id = 1;
+  repeated AdminDevice devices = 2;
+}
+
+message AdminUserPresence {
+  string user_id = 1;
+  optional bool online = 2;
+  optional int64 last_seen_at = 3; // Unix milliseconds.
+  repeated AdminDevice devices = 4;
+}
+
+message AdminKickUserRequest { string user_id = 1; }
+message AdminKickDeviceRequest {
+  string user_id = 1;
+  string device_id = 2;
+}
+message AdminKickAppRequest {}
+
+message AdminUserKickResult {
+  string user_id = 1;
+  repeated string kicked = 2;
+  repeated string already_offline = 3;
+}
+message AdminDeviceKickResult {
+  string user_id = 1;
+  string device_id = 2;
+  bool kicked = 3;
+}
+message AdminAppKickResult {
+  string app_id = 1;
+  uint32 kicked = 2;
 }
 
 // ----------------------------------------------------------------------------

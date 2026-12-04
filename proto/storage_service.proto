@@ -27,16 +27,12 @@ service StorageReaderService {
   rpc QueryMessagesBySeq(QueryMessagesBySeqRequest) returns (QueryMessagesBySeqResponse);  // 按序号查询
   // 批量窗口查询：一次取多个会话各自最新 limit 条（冷启 bundle 每页 1 RPC 1 SQL，替代逐会话 N 次）
   rpc QueryConversationsMessageWindows(QueryConversationsMessageWindowsRequest) returns (QueryConversationsMessageWindowsResponse);
-  rpc SearchMessages(SearchMessagesRequest) returns (SearchMessagesResponse);  // 搜索
   rpc GetMessage(GetMessageRequest) returns (GetMessageResponse);  // 单条获取
-  rpc QueryMessageEvents(QueryMessageEventsRequest) returns (QueryMessageEventsResponse);  // 消息事件
   rpc QueryMessageEditHistory(QueryMessageEditHistoryRequest) returns (QueryMessageEditHistoryResponse);  // 编辑历史
   rpc QueryMessageReadList(QueryMessageReadListRequest) returns (QueryMessageReadListResponse);  // 已读列表
   rpc QueryMessageMarks(QueryMessageMarksRequest) returns (QueryMessageMarksResponse);  // 标记
   rpc QueryMessageReactions(QueryMessageReactionsRequest) returns (QueryMessageReactionsResponse);  // 反应
   rpc ListMessageTags(ListMessageTagsRequest) returns (ListMessageTagsResponse);  // 标签列表
-  rpc ExportMessages(ExportMessagesRequest) returns (ExportMessagesResponse);  // 导出
-  rpc QueryMessageWriteLedger(QueryMessageWriteLedgerRequest) returns (QueryMessageWriteLedgerResponse);  // 写链路账本
   // 会话级事件流（与 Writer `events` 表一致，供 flare-sync-orchestrator QueryEvents）
   rpc QueryConversationEvents(QueryConversationEventsRequest) returns (QueryConversationEventsResponse);
   // 会话消息水位（最新消息 seq / id / 时间，避免编排层拉全量 conversation_bootstrap）

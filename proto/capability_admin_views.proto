@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package flare.capability.v1;
+
+message AppCapabilityState {
+  string capability_id = 1;
+  optional bool enabled = 2;
+  optional int64 updated_at = 3; // Unix milliseconds.
+}
+
+message AppCapabilityStates {
+  string app_id = 1;
+  repeated AppCapabilityState switches = 2;
+}
+
+message AdminAppQuota {
+  uint32 max_users = 1;
+  uint32 max_groups = 2;
+  uint32 max_group_members = 3;
+  uint32 send_qps = 4;
+  uint32 sync_pull_qps = 5;
+  uint32 max_online_devices_per_user = 6;
+}
+
+message AdminAppRuntime {
+  string app_id = 1;
+  optional bool projected = 2;
+  string name = 3;
+  string status = 4;
+  AdminAppQuota quota = 5;
+  string settings_json = 6;
+  string version = 7;
+  optional int64 projected_at = 8; // Unix milliseconds.
+  optional int64 updated_at = 9; // Unix milliseconds.
+}
+
+message AdminCapabilitySwitchRequest {
+  string capability_id = 1;
+  optional bool enabled = 2;
+}
+
+message AdminCapabilitySwitchResult {
+  string app_id = 1;
+  string capability_id = 2;
+  optional bool enabled = 3;
+  string message = 4;
+}
+
+message AdminPluginListRequest {
+  optional string capability_id = 1;
+}
+
+message AdminPluginInstance {
+  string plugin_id = 1;
+  string capability_id = 2;
+  string grpc_authority = 3;
+  string plugin_version = 4;
+  string api_version = 5;
+  string manifest_sha256 = 6;
+  repeated string declared_operations = 7;
+  optional bool unverified = 8;
+  map<string, string> labels = 9;
+}
+
+message AdminPluginList {
+  string app_id = 1;
+  repeated AdminPluginInstance plugins = 2;
+}

@@ -1,0 +1,294 @@
+syntax = "proto3";
+
+package flare.media.v1;
+
+import "gateway_options.proto";
+import "media_service.proto";
+
+service MediaAdminService {
+  // Source: Storage Reader message visibility and Media attachment metadata.
+  // Issues a short-lived HTTPS URL for the verified application's attachment.
+  rpc ResolveMessageAttachment(AdminMessageAttachmentRequest) returns (AdminMessageAttachmentUrl) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:messages:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/messages/{message_id}/attachments/{attachment_id}" }
+    };
+  }
+}
+
+service MediaInventoryAdminService {
+  rpc ListRegisteredAssets(ListRegisteredMediaRequest) returns (RegisteredMediaPage) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/medias/objects" }
+    };
+  }
+  rpc DescribeMediaBucket(DescribeBucketRequest) returns (DescribeMediaBucketView) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/medias/bucket" }
+    };
+  }
+  rpc GetImageUploadPolicy(AdminImagePolicyRequest) returns (AdminImagePolicyView) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/medias/upload-policy" }
+    };
+  }
+  rpc InitiateImageUpload(AdminImageUploadRequest) returns (AdminImageUploadSession) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/medias/uploads/initiate" body: "*" }
+    };
+  }
+  rpc GetImageUpload(AdminUploadId) returns (AdminUploadStatus) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/medias/uploads/{upload_id}" }
+    };
+  }
+  rpc PresignImageParts(AdminPresignPartsRequest) returns (AdminPresignedParts) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_QUERY
+      audit_reason: REQUIREMENT_REQUIRED
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/medias/uploads/presign-parts" body: "*" }
+    };
+  }
+  rpc CommitImageParts(AdminCommitPartsRequest) returns (AdminCommittedParts) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/medias/uploads/commit-parts" body: "*" }
+    };
+  }
+  rpc CompleteImageUpload(AdminUploadId) returns (AdminUploadedImage) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 30000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/medias/uploads/complete" body: "*" }
+    };
+  }
+  rpc AbortImageUpload(AdminUploadId) returns (MediaCommandCompleted) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 30000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/medias/uploads/abort" body: "*" }
+    };
+  }
+  rpc ResolveManagedFile(AdminFileId) returns (AdminMediaAccess) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/medias/files/{file_id}/url" }
+    };
+  }
+  rpc CleanupAssets(AdminCleanupAssetsRequest) returns (CleanupOrphanedAssetsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 30000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/medias/cleanup-orphaned-assets" body: "*" }
+    };
+  }
+  rpc ReplaceObjectAcl(SetObjectAclRequest) returns (MediaCommandCompleted) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:medias:write" kind: KIND_COMMAND
+      audit_reason: REQUIREMENT_REQUIRED idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      response: RESPONSE_API_JSON
+      http: { post: "/api/v1/admin/medias/object-acl" body: "*" }
+    };
+  }
+}
+
+message AdminMessageAttachmentRequest {
+  string message_id = 1;
+  string attachment_id = 2;
+}
+
+message AdminMessageAttachmentUrl {
+  string file_id = 1;
+  string url = 2;
+  int64 expires_at = 3; // Unix milliseconds.
+}
+
+message ListRegisteredMediaRequest {
+  string bucket = 1;
+  string prefix = 2;
+  string cursor = 3;
+  optional int32 limit = 4;
+}
+
+message RegisteredMediaObject {
+  string file_id = 1;
+  string file_name = 2;
+  string mime_type = 3;
+  int64 size = 4;
+  string object_key = 5;
+  int64 created_at_unix_seconds = 6;
+  string status = 7;
+  string reference_count = 8;
+  string sha256 = 9;
+}
+
+message RegisteredMediaPage {
+  repeated RegisteredMediaObject files = 1;
+  optional bool has_more = 2;
+  string next_cursor = 3;
+}
+
+message DescribeMediaBucketView {
+  string bucket = 1;
+  string region = 2;
+  string storage_class = 3;
+  optional bool versioning_enabled = 4;
+  map<string, string> metadata = 5;
+}
+
+message AdminImagePolicyRequest { string purpose = 1; }
+
+message AdminImagePolicyView {
+  string app_id = 1;
+  string purpose = 2;
+  uint64 max_bytes = 3;
+  uint64 max_pixels = 4;
+  uint32 max_dimension = 5;
+  repeated string allowed_mime_types = 6;
+}
+
+message AdminImageUploadRequest {
+  string purpose = 1;
+  string file_name = 2;
+  string mime_type = 3;
+  int64 file_size = 4;
+}
+
+message AdminImageUploadSession {
+  string app_id = 1;
+  string upload_id = 2;
+  string file_id = 3;
+  string transport_kind = 4;
+  int64 part_size = 5;
+  uint32 total_parts = 6;
+  string upload_url = 7;
+  map<string, string> upload_headers = 8;
+  int64 expires_at_unix_seconds = 9;
+}
+
+message AdminUploadId { string upload_id = 1; }
+
+message AdminUploadStatus {
+  string app_id = 1;
+  string upload_id = 2;
+  string file_id = 3;
+  string transport_kind = 4;
+  int64 part_size = 5;
+  int64 total_size = 6;
+  uint32 total_parts = 7;
+  repeated UploadedPartInfo uploaded_parts = 8;
+  int64 expires_at_unix_seconds = 9;
+}
+
+message AdminPresignPartsRequest {
+  string upload_id = 1;
+  repeated uint32 part_numbers = 2;
+}
+
+message AdminPresignedPart {
+  uint32 part_number = 1;
+  string upload_url = 2;
+  map<string, string> headers = 3;
+}
+
+message AdminPresignedParts { repeated AdminPresignedPart parts = 1; }
+
+message AdminCommitPartsRequest {
+  string upload_id = 1;
+  repeated UploadedPartInfo parts = 2;
+}
+
+message AdminCommittedParts {
+  repeated uint32 committed_parts = 1;
+  int64 uploaded_size = 2;
+}
+
+message AdminUploadedImage {
+  string app_id = 1;
+  string file_id = 2;
+  string purpose = 3;
+  string mime_type = 4;
+  int64 size = 5;
+}
+
+message AdminFileId { string file_id = 1; }
+
+message AdminMediaAccess {
+  string app_id = 1;
+  string file_id = 2;
+  string url = 3;
+  int64 expires_at_unix_seconds = 4;
+}
+
+message MediaCommandCompleted { optional bool success = 1; }
+
+message AdminCleanupAssetsRequest {
+  optional uint32 limit = 1;
+  optional bool dry_run = 2;
+}
+
+message CleanupOrphanedAssetsResponse {
+  repeated string file_ids = 1;  // 已清理文件 ID 列表
+  bool success = 2;  // 是否成功
+  string error_message = 3;  // 错误信息
+  uint32 scanned = 5;  // 扫描数
+}
+
+message SetObjectAclRequest {
+  string file_id = 1;  // 文件 ID
+  repeated AccessControlEntry entries = 4;  // ACL 条目
+}
+
+message AccessControlEntry {
+  string principal = 1;  // Explicit application User: user:<id>; no role/app wildcard.
+  repeated string permissions = 2;  // Exactly [read]; no write/delete/manage grant.
+}
+
+message DescribeBucketRequest {
+  string bucket = 3;  // 桶名
+}

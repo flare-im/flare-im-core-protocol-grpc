@@ -1,0 +1,352 @@
+syntax = "proto3";
+
+package flare.capability.v1;
+
+import "gateway_options.proto";
+service HookManagementService {
+  rpc ListHooks(ListManagedHooksRequest) returns (ManagedHooksPage) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/hooks" }
+    };
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/deployment/hooks" }
+    };
+  }
+  rpc GetHook(ManagedHookId) returns (ManagedHookDetail) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/hooks/{hook_id}" }
+    };
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/deployment/hooks/{hook_id}" }
+    };
+  }
+  rpc CreateHook(CreateManagedHookRequest) returns (ManagedHookDetail) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:hooks:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { post: "/api/v1/admin/hooks" body: "*" }
+    };
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:deployment:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { post: "/api/v1/admin/deployment/hooks" body: "*" }
+    };
+  }
+  rpc UpdateHook(UpdateManagedHookRequest) returns (ManagedHookDetail) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:hooks:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { put: "/api/v1/admin/hooks/{hook_id}" body: "*" }
+    };
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:deployment:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { put: "/api/v1/admin/deployment/hooks/{hook_id}" body: "*" }
+    };
+  }
+  rpc DeleteHook(ManagedHookId) returns (DeleteManagedHookResult) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:hooks:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { delete: "/api/v1/admin/hooks/{hook_id}" }
+    };
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:deployment:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { delete: "/api/v1/admin/deployment/hooks/{hook_id}" }
+    };
+  }
+  rpc SetHookStatus(SetManagedHookStatusRequest) returns (ManagedHookStatus) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:hooks:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { put: "/api/v1/admin/hooks/{hook_id}/status" body: "*" }
+    };
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:deployment:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      idempotency: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { put: "/api/v1/admin/deployment/hooks/{hook_id}/status" body: "*" }
+    };
+  }
+  rpc GetHookStatistics(GetManagedHookStatisticsRequest) returns (ManagedHookStatistics) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/hooks/{hook_id}/statistics" }
+    };
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/deployment/hooks/{hook_id}/statistics" }
+    };
+  }
+  rpc ListHookExecutions(ListManagedHookExecutionsRequest) returns (ManagedHookExecutionsPage) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/hooks/{hook_id}/executions" }
+    };
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/deployment/hooks/{hook_id}/executions" }
+    };
+  }
+  rpc ListHookPoints(ManagedHooksRequest) returns (ManagedHookPoints) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/deployment/hooks/points" }
+    };
+  }
+  rpc ListHookProfiles(ManagedHooksRequest) returns (ManagedHookProfiles) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1048576
+      http: { get: "/api/v1/admin/deployment/hooks/profiles" }
+    };
+  }
+  rpc ProbeHook(ProbeManagedHookRequest) returns (ManagedHookProbeResult) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_DEPLOYMENT
+      permission: "core:hooks:deployment:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      audit_reason: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 35000 max_body_bytes: 1048576
+      http: { post: "/api/v1/admin/deployment/hooks/test" body: "*" }
+    };
+  }
+}
+
+message ManagedHooksRequest {}
+message ManagedHookId { string hook_id = 1; }
+
+message HookTransportView {
+  string type = 1;
+  string service_name = 2;
+  string endpoint = 3;
+  string registry_type = 4;
+  string namespace = 5;
+  string load_balance = 6;
+  optional bool secret_configured = 8;
+  map<string, string> headers = 9;
+  int32 timeout_ms = 10;
+  map<string, string> metadata = 11;
+}
+
+message HookTransportInput {
+  string type = 1;
+  string service_name = 2;
+  string endpoint = 3;
+  string registry_type = 4;
+  string namespace = 5;
+  string load_balance = 6;
+  optional string secret = 7;
+  map<string, string> headers = 9;
+  int32 timeout_ms = 10;
+  map<string, string> metadata = 11;
+}
+
+message HookScopeSelector {
+  repeated string apps = 1;
+  repeated string conversation_types = 2;
+  repeated string message_types = 3;
+}
+
+message ManagedHook {
+  string hook_id = 1;
+  string name = 2;
+  string hook_type = 3;
+  string app_id = 4;
+  int32 order = 5;
+  optional bool required = 6;
+  optional bool enabled = 7;
+  HookTransportView transport = 8;
+  HookScopeSelector selector = 9;
+  optional int64 created_at = 10;
+  optional int64 updated_at = 11;
+}
+
+message ManagedHookDetail {
+  ManagedHook hook = 1;
+}
+
+message ManagedHooksPage {
+  repeated ManagedHook hooks = 1;
+  int32 limit = 2;
+  optional bool has_more = 3;
+  int64 total = 4;
+}
+
+message ListManagedHooksRequest {
+  optional string hook_type = 1;
+  optional bool enabled_only = 2;
+  optional int32 limit = 3;
+}
+
+message CreateManagedHookRequest {
+  string name = 1;
+  string hook_type = 2;
+  int32 order = 3;
+  optional bool required = 4;
+  HookTransportInput transport = 5;
+  HookScopeSelector selector = 6;
+}
+
+message UpdateManagedHookRequest {
+  string name = 1;
+  optional int32 order = 2;
+  optional bool required = 3;
+  HookTransportInput transport = 4;
+  HookScopeSelector selector = 5;
+  string hook_id = 20;
+}
+
+message SetManagedHookStatusRequest {
+  optional bool enabled = 1;
+  string hook_id = 20;
+}
+
+message ManagedHookStatus {
+  string hook_id = 1;
+  optional bool enabled = 2;
+  optional bool updated = 3;
+}
+
+message DeleteManagedHookResult {
+  string hook_id = 1;
+  optional bool deleted = 2;
+}
+
+message GetManagedHookStatisticsRequest {
+  optional int64 start_time = 1;
+  optional int64 end_time = 2;
+  string hook_id = 20;
+}
+
+message ManagedHookStatistics {
+  string hook_id = 1;
+  int64 total_executions = 2;
+  int64 success_count = 3;
+  int64 failure_count = 4;
+  double avg_latency_ms = 5;
+  double p99_latency_ms = 6;
+  int64 rate_limit_count = 7;
+  int64 circuit_break_count = 8;
+  map<string, int64> error_count_by_code = 9;
+}
+
+message ListManagedHookExecutionsRequest {
+  optional string message_id = 1;
+  optional bool success_only = 2;
+  optional int64 start_time = 3;
+  optional int64 end_time = 4;
+  optional int32 limit = 5;
+  string hook_id = 20;
+}
+
+message ManagedHookExecution {
+  string execution_id = 1;
+  string hook_id = 2;
+  string message_id = 3;
+  optional bool success = 4;
+  int32 latency_ms = 5;
+  string error_code = 6;
+  string error_message = 7;
+  optional int64 executed_at = 8;
+}
+
+message ManagedHookExecutionsPage {
+  string hook_id = 1;
+  repeated ManagedHookExecution executions = 2;
+  int32 limit = 3;
+  optional bool has_more = 4;
+}
+
+message ManagedHookPoint {
+  string id = 1;
+  string hook_type = 2;
+  string summary = 3;
+}
+
+message ManagedHookPoints {
+  repeated ManagedHookPoint points = 1;
+}
+
+message DeploymentHookView {
+  string name = 1;
+  string hook_type = 2;
+  string description = 3;
+  optional bool enabled = 4;
+  int32 order = 5;
+  optional bool required = 6;
+  int64 timeout_ms = 7;
+  string target_type = 8;
+  string target_endpoint = 9;
+  HookScopeSelector selector = 10;
+}
+
+message ManagedHookProfile {
+  string service = 1;
+  string source = 2;
+  string instance_id = 3;
+  optional int64 loaded_at = 4;
+  repeated DeploymentHookView hooks = 5;
+}
+
+message ManagedHookProfiles {
+  repeated ManagedHookProfile profiles = 1;
+}
+
+message ProbeManagedHookRequest {
+  string hook_id = 1;
+  string hook_type = 2;
+  HookTransportInput transport = 3;
+}
+
+message ManagedHookProbeResult {
+  string outcome = 1;
+  int64 latency_ms = 2;
+  string code = 3;
+}

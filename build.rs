@@ -11,17 +11,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         grpc_proto.join("control_plane.proto"),
         grpc_proto.join("conversation_service.proto"),
         grpc_proto.join("capability_service.proto"),
+        grpc_proto.join("capability_admin_views.proto"),
         grpc_proto.join("gateway_options.proto"),
+        grpc_proto.join("hook_management_service.proto"),
         grpc_proto.join("gateway_inspect_service.proto"),
         grpc_proto.join("google/api/httpbody.proto"),
         grpc_proto.join("google/rpc/status.proto"),
         grpc_proto.join("google/rpc/error_details.proto"),
         grpc_proto.join("media_service.proto"),
+        grpc_proto.join("media_admin_service.proto"),
         grpc_proto.join("message_service.proto"),
         grpc_proto.join("online.proto"),
         grpc_proto.join("push_service.proto"),
+        grpc_proto.join("plugin_registry_admin_service.proto"),
         grpc_proto.join("router.proto"),
         grpc_proto.join("storage_service.proto"),
+        grpc_proto.join("storage_admin_service.proto"),
         grpc_proto.join("sync_service.proto"),
     ];
 
@@ -38,13 +43,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // 基础 proto 目录优先，避免与 `*_service.proto` 中的 `import "message.proto"` 等同名引用歧义
     let includes = proto_include_dirs(&base_proto, &grpc_proto);
 
-    let mut config = tonic_prost_build::configure();
-    config = config
+    let config = generator()?;
+    let proto_paths: Vec<_> = protos
+        .iter()
+        .map(|p| p.to_string_lossy().to_string())
+        .collect();
+
+    config.compile_protos(&proto_paths, &includes)?;
+    Ok(())
+}
+
+fn generator() -> Result<tonic_prost_build::Builder, std::env::VarError> {
+    let config = tonic_prost_build::configure()
         .build_client(true)
         .build_server(true)
         .compile_well_known_types(false)
+        .btree_map(".flare.capability.v1.HookTransportInput")
         .file_descriptor_set_path(
-            PathBuf::from(std::env::var_os("OUT_DIR").ok_or("OUT_DIR is unset")?)
+            PathBuf::from(std::env::var("OUT_DIR")?)
                 .join("grpc_descriptor.bin"),
         )
         .extern_path(".flare.common.v1", "::flare_proto::flare::common::v1")
@@ -82,10 +98,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "#[derive(serde::Serialize, serde::Deserialize)]",
         )
         .type_attribute(
-            ".flare.media.v1.CleanupOrphanedAssetsRequest",
-            "#[derive(serde::Serialize, serde::Deserialize)]",
-        )
-        .type_attribute(
             ".flare.media.v1.CleanupOrphanedAssetsResponse",
             "#[derive(serde::Serialize, serde::Deserialize)]",
         )
@@ -101,24 +113,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ".flare.media.v1.DescribeBucketRequest",
             "#[derive(serde::Serialize, serde::Deserialize)]",
         )
-        .type_attribute(
-            ".flare.media.v1.DescribeBucketResponse",
-            "#[derive(serde::Serialize, serde::Deserialize)]",
-        );
+;
 
     // 控制面 outbox 以 JSON 存投影载荷,整个包派生 serde
-    config = config.type_attribute(
+    Ok(config.type_attribute(
         ".flare.control.v1",
         "#[derive(serde::Serialize, serde::Deserialize)]",
-    );
-
-    let proto_paths: Vec<_> = protos
-        .iter()
-        .map(|p| p.to_string_lossy().to_string())
-        .collect();
-
-    config.compile_protos(&proto_paths, &includes)?;
-    Ok(())
+    ))
 }
 
 fn flare_proto_include_dir(manifest: &Path) -> PathBuf {

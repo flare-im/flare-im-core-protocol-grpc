@@ -8,16 +8,14 @@ import "errors.proto";
 import "metadata.proto";
 import "control_plane.proto";
 import "gateway_options.proto";
+import "capability_admin_views.proto";
 
 // =============================================================================
 // gRPC 服务（置顶：先见 API 面，再读 message / enum）
 // =============================================================================
 
 service CapabilityService {
-  rpc ListCapabilities(ListCapabilitiesRequest) returns (ListCapabilitiesResponse);
   rpc Dispatch(DispatchCapabilityRequest) returns (DispatchCapabilityResponse);
-  rpc SetAppCapabilitySwitch(SetAppCapabilitySwitchRequest) returns (SetAppCapabilitySwitchResponse);
-  rpc ListRegisteredPlugins(ListRegisteredPluginsRequest) returns (ListRegisteredPluginsResponse);
   rpc Administer(GenericRequest) returns (GenericResponse);
 }
 
@@ -46,8 +44,47 @@ service PluginResourceBackendService {
 // app_id。数据只来自本进程持有的投影与开关表，网关不需要数据库角色。
 // 单独成服务：已有 CapabilityService 实现不需要跟着改。
 service CapabilityAdminService {
-  rpc ListAppCapabilitySwitches(ListAppCapabilitySwitchesRequest) returns (ListAppCapabilitySwitchesResponse);
-  rpc GetAppRuntime(GetAppRuntimeRequest) returns (GetAppRuntimeResponse);
+  rpc ListAppCapabilitySwitches(ListAppCapabilitySwitchesRequest) returns (AppCapabilityStates) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:capabilities:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      http: { get: "/api/v1/admin/capabilities/app" }
+    };
+  }
+  rpc GetAppRuntime(GetAppRuntimeRequest) returns (AdminAppRuntime) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:app:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      http: { get: "/api/v1/admin/app/runtime" }
+    };
+  }
+  rpc ListCapabilities(ListCapabilitiesRequest) returns (ListCapabilitiesResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:capabilities:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      http: { get: "/api/v1/admin/capabilities/catalog" }
+    };
+  }
+  rpc ListRegisteredPlugins(AdminPluginListRequest) returns (AdminPluginList) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:plugins:read" kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024
+      http: { get: "/api/v1/admin/plugins" }
+    };
+  }
+  rpc SetAppCapabilitySwitch(AdminCapabilitySwitchRequest) returns (AdminCapabilitySwitchResult) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:capabilities:write" kind: KIND_COMMAND response: RESPONSE_API_JSON
+      idempotency: REQUIREMENT_REQUIRED audit_reason: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 5000 max_body_bytes: 4096
+      http: { put: "/api/v1/admin/capabilities/app/{capability_id}" body: "*" }
+    };
+  }
 }
 
 // Plugin packages are staged in the registry's private object store. An authenticated caller
@@ -296,77 +333,9 @@ message DispatchCapabilityResponse {
   CapabilityDispatchResult result = 1;
 }
 
-message SetAppCapabilitySwitchRequest {
-  string app_id = 1;
-  string capability_id = 2;
-  bool enabled = 3;
-}
-
-message SetAppCapabilitySwitchResponse {
-  string message = 1;
-}
-
-// ----------------------------------------------------------------------------
-// 插件实例诊断 — 只读，来自应用的已授权插件快照
-// ----------------------------------------------------------------------------
-
-message ListRegisteredPluginsRequest {
-  string app_id = 1;
-  // 可选：按能力过滤；空表示应用下全部实例
-  string capability_id = 2;
-}
-
-message RegisteredPluginInstance {
-  string plugin_id = 1;
-  string capability_id = 2;
-  string grpc_authority = 3;
-  map<string, string> labels = 4;
-
-  string plugin_version = 5;
-  string api_version = 6;
-  string manifest_sha256 = 7;
-  repeated string declared_operations = 8;
-  // 未验证实例仅用于诊断展示，禁止接收业务调用。
-  bool unverified = 9;
-}
-
-message ListRegisteredPluginsResponse {
-  repeated RegisteredPluginInstance instances = 1;
-}
-
-// ----------------------------------------------------------------------------
-// CapabilityAdminService — 管理员只读
-// ----------------------------------------------------------------------------
-
-// 应用取自 admin 令牌
 message ListAppCapabilitySwitchesRequest {}
 
-message AppCapabilitySwitch {
-  string capability_id = 1;
-  bool enabled = 2;  // false = 装过但停用；未出现在列表里 = 从未设置
-  google.protobuf.Timestamp updated_at = 3;
-}
-
-message ListAppCapabilitySwitchesResponse {
-  string app_id = 1;  // 令牌应用（规范形式）
-  repeated AppCapabilitySwitch switches = 2;  // 按 capability_id 升序
-}
-
-// 应用取自 admin 令牌
 message GetAppRuntimeRequest {}
-
-// 本进程持有的应用投影（控制面经 AppProjection 推送）。projected=false 时除 app_id 外均为零值。
-message GetAppRuntimeResponse {
-  string app_id = 1;  // 令牌应用（规范形式）
-  bool projected = 2;  // 本地 apps 表是否有该应用的行（含 version=0 的预置行）
-  string name = 3;
-  flare.control.v1.AppStatus status = 4;
-  flare.control.v1.AppQuota quota = 5;  // 0 = 不限
-  string settings_json = 6;  // 控制面透传的设置（JSON 对象文本），核不解释
-  uint64 version = 7;  // 本地持有的投影版本；0 = 预置行，未收到过投影
-  google.protobuf.Timestamp projected_at = 8;  // 最近一次接受投影的时间；未投影过为空
-  google.protobuf.Timestamp updated_at = 9;
-}
 
 // ----------------------------------------------------------------------------
 // Hook 共用类型 — 显式核心 + 扩展槽 + 路由建议（飞书式「固定 + 自定义」）
