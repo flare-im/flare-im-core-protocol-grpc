@@ -12,6 +12,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         grpc_proto.join("conversation_service.proto"),
         grpc_proto.join("capability_service.proto"),
         grpc_proto.join("gateway_options.proto"),
+        grpc_proto.join("gateway_inspect_service.proto"),
         grpc_proto.join("google/api/httpbody.proto"),
         grpc_proto.join("google/rpc/status.proto"),
         grpc_proto.join("google/rpc/error_details.proto"),

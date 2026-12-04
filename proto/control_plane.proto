@@ -39,7 +39,7 @@ service AppProjectionService {
 // =============================================================================
 // 只有核(capability 进程)实现。各接入网关每 30s 把本实例的（平台，构建）在线连接数写进
 // Redis(TTL 120s),这里把仍在存活窗口内的网关汇总起来。数据最多滞后一个上报周期,
-// 网关宕机后最多 120s 退出统计。鉴权:平台 worker 的控制断言,audience 是只读的
+// 网关宕机后最多 120s 退出统计。鉴权:登记签发方的控制票据,audience 是只读的
 // `flare-core-build-stats`(与 AppProjection 的 `flare-core-projection` 互不通用),
 // 令牌应用必须正是请求的 app_id;平台级 `*` 拒绝(PERMISSION_DENIED)。
 
@@ -160,7 +160,7 @@ message CredentialKey {
 // 全应用快照，事务中原子替换并保留版本水位；空keys是合法的全部撤销。
 // 控制面通常仅投递仍可能使用的Key；缺失Key必须拒绝，不回查Control或旧凭据。
 // app_id是永久运行应用标识，不是后台Tenant主键，也不是假Environment。
-// 接收器必须验证签名worker、精确应用范围、非零单调版本、绑定、重复key_id、
+// 接收器必须验证签发方、工作负载授权、精确应用范围、非零单调版本、绑定、重复key_id、
 // mode、材料长度、作用域和CIDR；默认最大1024项。旧/同版本不改变数据。
 // 不得将此消息或其Debug输出到普通日志；没有token、secret或pepper字段。
 message CredentialsProjectionUpsert {

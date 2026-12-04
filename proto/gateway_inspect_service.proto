@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package flare.gateway.v1;
+
+import "gateway_options.proto";
+import "google/protobuf/empty.proto";
+
+// Process-local read-only inspection. The host does not expose this RPC listener.
+service GatewayInspectService {
+  rpc CheckAuth(google.protobuf.Empty) returns (GatewayAuthCheck) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:gateway:read" kind: KIND_QUERY budget: "inspection"
+      timeout_ms: 1500 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/auth/check" }
+    };
+  }
+  rpc GetCapabilities(google.protobuf.Empty) returns (GatewayCapabilities) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:gateway:read" kind: KIND_QUERY budget: "inspection"
+      timeout_ms: 1500 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/capabilities" }
+    };
+  }
+  rpc CheckHealth(google.protobuf.Empty) returns (GatewayHealth) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:gateway:read" kind: KIND_QUERY budget: "inspection"
+      timeout_ms: 1500 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/gateway/health" }
+    };
+  }
+  rpc ListUpstreams(google.protobuf.Empty) returns (GatewayUpstreams) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:gateway:read" kind: KIND_QUERY budget: "inspection"
+      timeout_ms: 1500 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/gateway/upstreams" }
+    };
+  }
+  rpc ListRoutes(google.protobuf.Empty) returns (GatewayRoutes) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:gateway:read" kind: KIND_QUERY budget: "inspection"
+      timeout_ms: 1500 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/gateway/routes" }
+    };
+  }
+  rpc GetConfig(google.protobuf.Empty) returns (GatewayConfigSummary) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:gateway:read" kind: KIND_QUERY budget: "inspection"
+      timeout_ms: 1500 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/gateway/config" }
+    };
+  }
+}
+message GatewayAuthCheck {
+  string user_id = 1;
+  string app_id = 2;
+  optional string actor_id = 3;
+  optional string tenant_id = 4;
+  optional string permission = 5;
+  string request_id = 6;
+  string trace_id = 7;
+  repeated string scopes = 8;
+}
+
+message GatewayCapabilities {
+  string admin_api_version = 1;
+  string service = 2;
+  string descriptor_sha256 = 3;
+}
+
+message GatewayHealth {
+  string service = 1;
+  string status = 2;
+  string boundary = 3;
+  string admin_api_version = 4;
+  uint32 route_count = 5;
+  uint32 upstream_count = 6;
+}
+
+message GatewayUpstreams {
+  repeated GatewayUpstream upstreams = 1;
+}
+
+message GatewayUpstream {
+  string name = 1;
+  string route = 2;
+  optional string static_fallback = 3;
+  uint64 connect_timeout_secs = 4;
+  uint64 request_timeout_secs = 5;
+}
+
+message GatewayRoutes {
+  repeated GatewayRoute routes = 1;
+}
+
+message GatewayRoute {
+  string method = 1;
+  string path = 2;
+  string category = 3;
+  bool auth_required = 4;
+  bool admin_required = 5;
+  bool write = 6;
+  string downstream = 7;
+  string status = 8;
+}
+
+message GatewayConfigSummary {
+  GatewayListenerSummary server = 1;
+  GatewayUpstreams grpc = 2;
+  GatewayAuthSummary auth = 3;
+  repeated string redacted_fields = 4;
+}
+
+message GatewayListenerSummary {
+  string bind = 1;
+  uint32 port = 2;
+  uint64 timeout_secs = 3;
+  uint64 max_body_size = 4;
+}
+
+message GatewayAuthSummary {
+  string mode = 1;
+  uint32 issuer_count = 2;
+}
