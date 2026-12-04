@@ -83,10 +83,11 @@ fn admin_responses_keep_field_numbers() {
         next_cursor: "n".into(),
         has_more: true,
         member_count: 3,
+        limit: 200,
     };
     assert_eq!(
         page.encode_to_vec(),
-        vec![0x0a, 0x01, b'g', 0x1a, 0x01, b'n', 0x20, 0x01, 0x28, 0x03]
+        vec![0x0a, 0x01, b'g', 0x1a, 0x01, b'n', 0x20, 0x01, 0x28, 0x03, 0x30, 0xc8, 0x01]
     );
 
     let switches = ListAppCapabilitySwitchesResponse {

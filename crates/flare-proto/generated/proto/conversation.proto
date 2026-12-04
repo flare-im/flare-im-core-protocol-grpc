@@ -147,7 +147,7 @@ message ConversationParticipant {
   //
   // 取负值是「从加入时刻起可见」的哨兵，由核心在写入时解析为当时的会话 seq——
   // 业务层不必自己先查 seq 再传（省一次往返，也不会在查与写之间漏进新消息）。
-  int64 visible_from_seq = 7;
+  int64 visible_from_seq = 7 [jstype = JS_STRING];
   // 只接收提到我的消息（见 ConversationUserSettings.is_mention_only）。
   // 放在参与者上是因为推送侧要按会话批量判定，不适合逐个查用户设置。
   bool mention_only = 8;

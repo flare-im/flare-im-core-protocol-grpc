@@ -10,6 +10,7 @@ import "metadata.proto";
 import "message.proto";
 import "sync.proto";
 import "enums.proto";
+import "gateway_options.proto";
 
 // =============================================================================
 // Conversation 域（会话同步 / 管理 / 子话题）
@@ -108,14 +109,33 @@ service ThreadService {
   rpc DeleteThread(DeleteThreadRequest) returns (DeleteThreadResponse);  // 删除子话题
 }
 
-/// ConversationAdminService：管理员只读（Console → admin-gateway → Conversation）。
-/// authorization 携带 admin-gateway 原样转发的 admin 令牌（aud=flare-core-admin、token_use=admin、
-/// 员工主体、具体应用）。应用只取自已验证的令牌，请求不带 app_id 与 user_id；
-/// 读取不要求调用者是会话成员。单独成服务，已有读/写服务的实现不受影响。
+// Staff reads within the application authenticated by the Core management gateway.
+// The service derives the application from the signed RPC context.
 service ConversationAdminService {
-  rpc AdminListConversations(AdminListConversationsRequest) returns (AdminListConversationsResponse);  // 令牌应用下的会话，按 updated_at 倒序分页
-  rpc AdminGetConversation(AdminGetConversationRequest) returns (AdminGetConversationResponse);  // 会话详情（不含成员列表）
-  rpc AdminListParticipants(AdminListParticipantsRequest) returns (AdminListParticipantsResponse);  // 分页读取会话成员
+  rpc AdminListConversations(AdminListConversationsRequest) returns (AdminListConversationsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:conversations:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/conversations" }
+    };
+  }
+  rpc AdminGetConversation(AdminGetConversationRequest) returns (AdminGetConversationResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:conversations:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/conversations/{conversation_id}" }
+    };
+  }
+  rpc AdminListParticipants(AdminListParticipantsRequest) returns (AdminListParticipantsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      permission: "core:conversations:read" kind: KIND_QUERY
+      budget: "management_reads" timeout_ms: 5000 max_body_bytes: 1024 response: RESPONSE_API_JSON
+      http: { get: "/api/v1/admin/conversations/{conversation_id}/participants" }
+    };
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -702,6 +722,7 @@ message AdminListConversationsResponse {
   repeated flare.common.v1.ConversationDetail conversations = 1;  // member_count 为当前有效成员数
   string next_cursor = 2;  // 下一页游标；has_more=false 时为空
   bool has_more = 3;  // 是否还有更多
+  int32 limit = 4;  // 实际使用的页大小
 }
 
 /// 管理员读取会话详情
@@ -729,4 +750,5 @@ message AdminListParticipantsResponse {
   string next_cursor = 3;  // 下一页游标；has_more=false 时为空
   bool has_more = 4;  // 是否还有更多
   int32 member_count = 5;  // 与 include_removed 同口径的成员总数，只在首页计算，后续页沿用
+  int32 limit = 6;  // 实际使用的页大小
 }

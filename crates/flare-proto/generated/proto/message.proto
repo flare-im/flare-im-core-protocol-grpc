@@ -119,11 +119,11 @@ message Message {
   string client_msg_id = 3;  // 客户端消息 ID（去重幂等）
   string sender_id = 4;  // 发送者 ID
   MessageSource source = 5;  // 消息来源（用户/系统/机器人/管理员）
-  uint64 conversation_seq = 6;  // 会话内持久化 replay 序列号
+  uint64 conversation_seq = 6 [jstype = JS_STRING];  // 会话内持久化 replay 序列号
   int64 created_at = 7;  // 创建时间，Unix epoch millis
   ConversationType conversation_type = 8; // 会话类型（单聊/群聊/频道）
   MessageType message_type = 9;  // 消息类型（与 content 解析方式对应）
-  optional uint64 message_seq = 10;  // 仅消息创建记录拥有的排序辅助序列，可相对 conversation_seq 有空洞
+  optional uint64 message_seq = 10 [jstype = JS_STRING];  // 仅消息创建记录拥有的排序辅助序列，可相对 conversation_seq 有空洞
   string channel_id = 12;  // 会话频道 ID：单聊=对方 user_id，群聊=群 ID，频道/话题=对应 ID
   string sender_name = 13;  // 发送者昵称（展示用，可选）
   string sender_avatar = 14;  // 发送者头像 URL（展示用，可选）
