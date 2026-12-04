@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package flare.gateway.v1;
+
+import "google/api/http.proto";
+import "google/protobuf/descriptor.proto";
+
+// Each entry exposes one RPC to one audience at one HTTP binding.
+extend google.protobuf.MethodOptions {
+  repeated Route route = 51000;
+}
+
+message Route {
+  enum Audience {
+    AUDIENCE_UNSPECIFIED = 0;
+    AUDIENCE_USER = 1;
+    AUDIENCE_SERVICE = 2;
+    AUDIENCE_STAFF = 3;
+  }
+  enum Auth {
+    AUTH_UNSPECIFIED = 0;
+    AUTH_REQUIRED = 1;
+    AUTH_PUBLIC = 2;
+  }
+  enum Scope {
+    SCOPE_UNSPECIFIED = 0;
+    SCOPE_APP = 1;
+    SCOPE_DEPLOYMENT = 2;
+  }
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_COMMAND = 1;
+    KIND_QUERY = 2;
+  }
+  enum Requirement {
+    REQUIREMENT_NONE = 0;
+    REQUIREMENT_REQUIRED = 1;
+  }
+  enum Response {
+    RESPONSE_JSON = 0;
+    RESPONSE_HTTP_BODY = 1;
+    RESPONSE_SSE = 2;
+    // Stream of google.api.HttpBody. Only the first frame can carry an
+    // HttpRedirect in extensions; the gateway returns 307 and closes the stream.
+    RESPONSE_HTTP_BODY_STREAM = 3;
+    RESPONSE_HTTP_REDIRECT = 4;
+  }
+
+  Audience audience = 1;
+  Auth auth = 2;
+  // Staff permission, service API Key scope, or empty for a user route.
+  string permission = 3;
+  // Proto field path bound by the HTTP template for an explicit app target.
+  string app_param = 4;
+  Scope scope = 5;
+  Kind kind = 6;
+  Requirement audit_reason = 7;
+  Requirement idempotency = 8;
+  string budget = 9;
+  uint32 timeout_ms = 10;
+  uint32 max_body_bytes = 11;
+  Response response = 12;
+  // Exactly one HTTP binding; use another entry to expose another binding.
+  google.api.HttpRule http = 13;
+}
+
+// Unary redirect response or a first-frame HttpBody extension.
+message HttpRedirect {
+  string location = 1;
+  uint32 status = 2;
+}

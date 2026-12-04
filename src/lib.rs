@@ -10,6 +10,11 @@
 // tonic 标记的 RPC 经 async_trait 展开后会返回已标记 must_use 的 Future。
 #[allow(clippy::double_must_use)]
 pub mod flare {
+    pub mod gateway {
+        pub mod v1 {
+            tonic::include_proto!("flare.gateway.v1");
+        }
+    }
     pub mod auth_revoke {
         pub mod v1 {
             tonic::include_proto!("flare.auth_revoke.v1");
@@ -82,6 +87,18 @@ pub mod flare {
         }
     }
 }
+
+pub mod google {
+    pub mod api {
+        tonic::include_proto!("google.api");
+    }
+    pub mod rpc {
+        tonic::include_proto!("google.rpc");
+    }
+}
+
+/// Build-time descriptors, including custom HTTP and gateway method options.
+pub const FILE_DESCRIPTOR_SET: &[u8] = tonic::include_file_descriptor_set!("grpc_descriptor");
 
 pub mod signaling {
     pub mod online {

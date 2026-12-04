@@ -11,6 +11,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         grpc_proto.join("control_plane.proto"),
         grpc_proto.join("conversation_service.proto"),
         grpc_proto.join("capability_service.proto"),
+        grpc_proto.join("gateway_options.proto"),
+        grpc_proto.join("google/api/httpbody.proto"),
+        grpc_proto.join("google/rpc/status.proto"),
+        grpc_proto.join("google/rpc/error_details.proto"),
         grpc_proto.join("media_service.proto"),
         grpc_proto.join("message_service.proto"),
         grpc_proto.join("online.proto"),
@@ -23,6 +27,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for p in &protos {
         println!("cargo:rerun-if-changed={}", p.display());
     }
+    println!(
+        "cargo:rerun-if-changed={}",
+        grpc_proto.join("google").display()
+    );
     println!("cargo:rerun-if-changed={}", base_proto.display());
     println!("cargo:rerun-if-env-changed=PROTOC_INCLUDE");
 
@@ -34,6 +42,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build_client(true)
         .build_server(true)
         .compile_well_known_types(false)
+        .file_descriptor_set_path(
+            PathBuf::from(std::env::var_os("OUT_DIR").ok_or("OUT_DIR is unset")?)
+                .join("grpc_descriptor.bin"),
+        )
         .extern_path(".flare.common.v1", "::flare_proto::flare::common::v1")
         // 为 HTTP 网关直连 proto message 提供 serde 序列化能力
         .type_attribute(
