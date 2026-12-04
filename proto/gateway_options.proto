@@ -55,7 +55,7 @@ message Route {
   // Staff permission or a colon-separated template with {path_field} segments.
   // A service exposure uses its API Key scope; a user exposure leaves this empty.
   string permission = 3;
-  // Proto field path bound by the HTTP template for an explicit app target.
+  // Proto field bound by the HTTP path, or a top-level field of a public app-scoped POST body.
   string app_param = 4;
   Scope scope = 5;
   Kind kind = 6;
