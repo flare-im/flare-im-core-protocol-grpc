@@ -8,12 +8,9 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "ack.proto";
 import "enums.proto";
-import "errors.proto";
 import "event.proto";
-import "metadata.proto";
 import "message.proto";
 import "message_content.proto";
-import "models.proto";
 import "data.proto";
 
 // =============================================================================

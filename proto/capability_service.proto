@@ -4,9 +4,7 @@ package flare.capability.v1;
 
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/any.proto";
-import "errors.proto";
 import "metadata.proto";
-import "control_plane.proto";
 import "gateway_options.proto";
 import "capability_admin_views.proto";
 

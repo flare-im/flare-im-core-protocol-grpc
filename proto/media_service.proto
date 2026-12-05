@@ -5,8 +5,6 @@ package flare.media.v1;
 import "google/protobuf/timestamp.proto";
 import "google/api/httpbody.proto";
 import "gateway_options.proto";
-import "google/protobuf/empty.proto";
-import "errors.proto";
 import "metadata.proto";
 import "message.proto";
 

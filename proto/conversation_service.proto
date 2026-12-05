@@ -5,10 +5,8 @@ package flare.conversation.v1;
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "conversation.proto";
-import "errors.proto";
 import "metadata.proto";
 import "message.proto";
-import "sync.proto";
 import "enums.proto";
 import "gateway_options.proto";
 

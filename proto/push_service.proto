@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package flare.push.v1;
 
-import "errors.proto";
 import "data.proto";
 import "message.proto";
 import "topic_envelope.proto";
