@@ -22,4 +22,4 @@ thiserror = "2"
 
 [dev-dependencies]
 # The differential fixture targets the URL normalisation used by the existing wire contract.
-url = "=2.5.7"
+url = "=2.5.9"
