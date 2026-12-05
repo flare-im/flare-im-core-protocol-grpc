@@ -5,7 +5,8 @@
 //!
 //! 只解析带 `//` 的绝对 URL：scheme、主机（域名、IPv4、IPv6 字面量）、端口、路径、查询、片段。
 //!
-//! 与 `url`（WHATWG）的差异。两边都接受的输入，各字段相同。`url` 接受而这里拒绝的，是这些有意收紧的写法：
+//! 与 `url`（WHATWG）的差异。两边都接受时，路径中的 `^` 保留原样，其他字段与 `url` 相同。
+//! `url` 接受而这里拒绝的，是这些有意收紧的写法：
 //!
 //! - 控制字符、空白、反斜杠：`url` 会删掉或改写，同一串字符在不同解析器里可能指向不同主机。
 //! - 没有 `//` 的写法（`https:host`、`mailto:x`）和 `file`、`ftp`：这批调用点都不用。
@@ -15,7 +16,7 @@
 //! - 空端口（`https://host:/`）。
 //! - 路径里的 `.`、`..` 及其百分号编码形式：`url` 会折叠，这里不折叠，直接拒绝。
 //!
-//! 路径、查询、片段里的其它字符不拒绝，按 `url` 的编码集做百分号编码，所以预签名直链这类地址不受影响。
+//! 路径、查询、片段按各自的编码集做百分号编码。保留已发布契约对路径中 `^` 的处理，避免改写已有直链。
 //!
 //! 这里接受而 `url` 拒绝的只有一类：含 `xn--` 标签、Punycode 无效的主机。`xn--` 标签是纯 ASCII，这里按
 //! 普通标签处理，不解码：拒绝它们没有安全收益，还会挡住合法的国际化域名；放行的无效标签解析不出地址，
@@ -358,10 +359,14 @@ mod tests {
             .any(|label| label.starts_with("xn--"))
     }
 
-    /// 这里接受且 `url` 也接受的输入，每个字段都必须相同。
+    /// 两边都接受的输入只允许路径中的脱字符有百分号编码差异。
     fn assert_matches_url_crate(input: &str, ours: &ParsedUrl) {
         let theirs = url::Url::parse(input)
             .unwrap_or_else(|error| panic!("{input:?} accepted here, url says {error}"));
+        let mut ours = ours.clone();
+        if ours.path() != theirs.path() && ours.path().contains('^') {
+            ours.path = ours.path().replace('^', "%5E");
+        }
         assert_eq!(ours.scheme(), theirs.scheme(), "{input:?}");
         assert_eq!(Some(ours.host_str()), theirs.host_str(), "{input:?}");
         assert_eq!(ours.port(), theirs.port(), "{input:?}");
@@ -377,7 +382,6 @@ mod tests {
         assert_eq!(ours.ip(), ip, "{input:?}");
         let pairs: Vec<_> = theirs.query_pairs().into_owned().collect();
         assert_eq!(ours.query_pairs().collect::<Vec<_>>(), pairs, "{input:?}");
-        let mut ours = ours.clone();
         let mut theirs = theirs;
         ours.append_query_pair("k y", "a+b/c&é=");
         theirs.query_pairs_mut().append_pair("k y", "a+b/c&é=");
@@ -432,6 +436,15 @@ mod tests {
             "only {accepted} inputs reached the comparison"
         );
         assert!(ace_only > 0, "no input exercised the ACE exception");
+    }
+
+    #[test]
+    fn keeps_carets_in_the_published_path() {
+        let input = "https://cdn.example/a^b?x=c^d#e^f";
+        let parsed = ParsedUrl::parse(input).unwrap();
+        assert_eq!(parsed.path(), "/a^b");
+        assert_eq!(parsed.to_string(), input);
+        assert_matches_url_crate(input, &parsed);
     }
 
     #[test]
