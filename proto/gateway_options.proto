@@ -48,6 +48,8 @@ message Route {
     RESPONSE_HTTP_REDIRECT = 4;
     // JSON wrapped in the standard ApiResponse success envelope.
     RESPONSE_API_JSON = 5;
+    // JSON success with a data field and a closed error code for service callers.
+    RESPONSE_DATA_JSON = 6;
   }
 
   Audience audience = 1;

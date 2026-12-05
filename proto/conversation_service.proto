@@ -55,15 +55,28 @@ service ConversationUserService {
 }
 
 service ConversationServiceAccountService {
-  rpc ListParticipants(ListServiceParticipantsRequest) returns (ListConversationParticipantsResponse) {
+  rpc ListParticipants(ListServiceParticipantsRequest) returns (ListServiceParticipantsResponse) {
     option (flare.gateway.v1.route) = {
       audience: AUDIENCE_SERVICE auth: AUTH_REQUIRED scope: SCOPE_APP app_param: "app_id"
       permission: "platform.conversations.read"
       http: { get: "/platform/v1/apps/{app_id}/conversations/{conversation_id}/participants" }
-      kind: KIND_QUERY response: RESPONSE_API_JSON
+      kind: KIND_QUERY response: RESPONSE_DATA_JSON
+      emit_json_defaults: true
       budget: "queries" timeout_ms: 2000 max_body_bytes: 1024
     };
   }
+}
+
+message ListServiceParticipantsResponse {
+  string conversation_id = 1;
+  repeated ServiceParticipant participants = 2;
+  string next_cursor = 3;
+  bool has_more = 4;
+}
+
+message ServiceParticipant {
+  string user_id = 1;
+  repeated string roles = 2;
 }
 
 message ListUserParticipantsRequest {

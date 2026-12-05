@@ -59,7 +59,8 @@ service MessageServiceAccountService {
       audience: AUDIENCE_SERVICE auth: AUTH_REQUIRED scope: SCOPE_APP app_param: "app_id"
       permission: "platform.messages.send"
       http: { post: "/platform/v1/apps/{app_id}/conversations/{conversation_id}/system-messages" body: "*" }
-      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      kind: KIND_COMMAND response: RESPONSE_DATA_JSON
+      emit_json_defaults: true
       budget: "message_commands" timeout_ms: 2000 max_body_bytes: 65536
     };
   }
