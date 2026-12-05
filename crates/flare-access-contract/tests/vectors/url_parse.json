@@ -13,8 +13,8 @@
         "serialized": "https://cdn.example.com/access.json"
       },
       "input": {
-        "url": "https://cdn.example.com/access.json",
-        "differs": null
+        "differs": null,
+        "url": "https://cdn.example.com/access.json"
       },
       "name": "mirror"
     },
@@ -40,8 +40,8 @@
         "serialized": "https://cdn.example.com:8443/a/b?x=1&y=2#frag"
       },
       "input": {
-        "url": "https://cdn.example.com:8443/a/b?x=1&y=2#frag",
-        "differs": null
+        "differs": null,
+        "url": "https://cdn.example.com:8443/a/b?x=1&y=2#frag"
       },
       "name": "all parts"
     },
@@ -58,8 +58,8 @@
         "serialized": "https://cdn.example.com/"
       },
       "input": {
-        "url": "https://cdn.example.com",
-        "differs": null
+        "differs": null,
+        "url": "https://cdn.example.com"
       },
       "name": "no path"
     },
@@ -81,8 +81,8 @@
         "serialized": "https://cdn.example.com/?x=1"
       },
       "input": {
-        "url": "https://cdn.example.com?x=1",
-        "differs": null
+        "differs": null,
+        "url": "https://cdn.example.com?x=1"
       },
       "name": "query without path"
     },
@@ -99,8 +99,8 @@
         "serialized": "https://cdn.example.com/#x"
       },
       "input": {
-        "url": "https://cdn.example.com#x",
-        "differs": null
+        "differs": null,
+        "url": "https://cdn.example.com#x"
       },
       "name": "fragment without path"
     },
@@ -117,8 +117,8 @@
         "serialized": "https://cdn.example.com/?#"
       },
       "input": {
-        "url": "https://cdn.example.com/?#",
-        "differs": null
+        "differs": null,
+        "url": "https://cdn.example.com/?#"
       },
       "name": "empty query and fragment"
     },
@@ -135,8 +135,8 @@
         "serialized": "https://dns.google/dns-query"
       },
       "input": {
-        "url": "https://dns.google/dns-query",
-        "differs": null
+        "differs": null,
+        "url": "https://dns.google/dns-query"
       },
       "name": "doh resolver"
     },
@@ -153,8 +153,8 @@
         "serialized": "http://localhost:8080/"
       },
       "input": {
-        "url": "http://localhost:8080/",
-        "differs": null
+        "differs": null,
+        "url": "http://localhost:8080/"
       },
       "name": "dev http"
     },
@@ -171,8 +171,8 @@
         "serialized": "ws://127.0.0.1:60051/ws"
       },
       "input": {
-        "url": "ws://127.0.0.1:60051/ws",
-        "differs": null
+        "differs": null,
+        "url": "ws://127.0.0.1:60051/ws"
       },
       "name": "dev ws"
     },
@@ -189,8 +189,8 @@
         "serialized": "wss://im.example.com/ws"
       },
       "input": {
-        "url": "wss://im.example.com/ws",
-        "differs": null
+        "differs": null,
+        "url": "wss://im.example.com/ws"
       },
       "name": "wss"
     },
@@ -207,8 +207,8 @@
         "serialized": "quic://im.example.com:60052"
       },
       "input": {
-        "url": "quic://im.example.com:60052",
-        "differs": null
+        "differs": null,
+        "url": "quic://im.example.com:60052"
       },
       "name": "quic"
     },
@@ -225,8 +225,8 @@
         "serialized": "quic://127.0.0.1:60052"
       },
       "input": {
-        "url": "quic://127.0.0.1:60052",
-        "differs": null
+        "differs": null,
+        "url": "quic://127.0.0.1:60052"
       },
       "name": "quic ipv4"
     },
@@ -256,8 +256,8 @@
         "serialized": "flare-recover://v1?p=abc&k=root-1&s=sig"
       },
       "input": {
-        "url": "flare-recover://v1?p=abc&k=root-1&s=sig",
-        "differs": null
+        "differs": null,
+        "url": "flare-recover://v1?p=abc&k=root-1&s=sig"
       },
       "name": "recovery link"
     },
@@ -279,8 +279,8 @@
         "serialized": "flare-recover://v1/?p=abc"
       },
       "input": {
-        "url": "flare-recover://v1/?p=abc",
-        "differs": null
+        "differs": null,
+        "url": "flare-recover://v1/?p=abc"
       },
       "name": "recovery link with slash"
     },
@@ -297,8 +297,8 @@
         "serialized": "http://flare_gateway:8080/"
       },
       "input": {
-        "url": "http://flare_gateway:8080/",
-        "differs": null
+        "differs": null,
+        "url": "http://flare_gateway:8080/"
       },
       "name": "underscore host"
     },
@@ -315,8 +315,8 @@
         "serialized": "http://gateway/"
       },
       "input": {
-        "url": "http://gateway/",
-        "differs": null
+        "differs": null,
+        "url": "http://gateway/"
       },
       "name": "single label host"
     },
@@ -333,8 +333,8 @@
         "serialized": "https://example.com./"
       },
       "input": {
-        "url": "https://example.com./",
-        "differs": null
+        "differs": null,
+        "url": "https://example.com./"
       },
       "name": "trailing dot host"
     },
@@ -351,8 +351,8 @@
         "serialized": "https://-a-.example/"
       },
       "input": {
-        "url": "https://-a-.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://-a-.example/"
       },
       "name": "edge hyphens"
     },
@@ -369,8 +369,8 @@
         "serialized": "https://ab--cd.example/"
       },
       "input": {
-        "url": "https://ab--cd.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://ab--cd.example/"
       },
       "name": "double hyphen"
     },
@@ -387,8 +387,8 @@
         "serialized": "https://a.example//b//c"
       },
       "input": {
-        "url": "https://a.example//b//c",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example//b//c"
       },
       "name": "double slash in path"
     },
@@ -405,8 +405,8 @@
         "serialized": "https://cdn.example.com/Path"
       },
       "input": {
-        "url": "HTTPS://CDN.EXAMPLE.COM/Path",
-        "differs": null
+        "differs": null,
+        "url": "HTTPS://CDN.EXAMPLE.COM/Path"
       },
       "name": "upper scheme and host"
     },
@@ -423,8 +423,8 @@
         "serialized": "quic://EXAMPLE.com:1"
       },
       "input": {
-        "url": "QUIC://EXAMPLE.com:1",
-        "differs": null
+        "differs": null,
+        "url": "QUIC://EXAMPLE.com:1"
       },
       "name": "non-special host keeps case"
     },
@@ -446,8 +446,8 @@
         "serialized": "flare-recover://V1?p=a"
       },
       "input": {
-        "url": "flare-recover://V1?p=a",
-        "differs": null
+        "differs": null,
+        "url": "flare-recover://V1?p=a"
       },
       "name": "recovery host keeps case"
     },
@@ -464,8 +464,8 @@
         "serialized": "https://a.example/"
       },
       "input": {
-        "url": "https://a.example:443/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:443/"
       },
       "name": "https default port"
     },
@@ -482,8 +482,8 @@
         "serialized": "http://a.example/"
       },
       "input": {
-        "url": "http://a.example:80/",
-        "differs": null
+        "differs": null,
+        "url": "http://a.example:80/"
       },
       "name": "http default port"
     },
@@ -500,8 +500,8 @@
         "serialized": "ws://a.example/"
       },
       "input": {
-        "url": "ws://a.example:80/",
-        "differs": null
+        "differs": null,
+        "url": "ws://a.example:80/"
       },
       "name": "ws default port"
     },
@@ -518,8 +518,8 @@
         "serialized": "wss://a.example/"
       },
       "input": {
-        "url": "wss://a.example:443/",
-        "differs": null
+        "differs": null,
+        "url": "wss://a.example:443/"
       },
       "name": "wss default port"
     },
@@ -536,8 +536,8 @@
         "serialized": "https://a.example:80/"
       },
       "input": {
-        "url": "https://a.example:80/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:80/"
       },
       "name": "cross default port"
     },
@@ -554,8 +554,8 @@
         "serialized": "quic://a.example:443"
       },
       "input": {
-        "url": "quic://a.example:443",
-        "differs": null
+        "differs": null,
+        "url": "quic://a.example:443"
       },
       "name": "non-special keeps 443"
     },
@@ -572,8 +572,8 @@
         "serialized": "https://a.example:0/"
       },
       "input": {
-        "url": "https://a.example:0/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:0/"
       },
       "name": "port zero"
     },
@@ -590,8 +590,8 @@
         "serialized": "https://a.example:65535/"
       },
       "input": {
-        "url": "https://a.example:65535/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:65535/"
       },
       "name": "port max"
     },
@@ -600,8 +600,8 @@
         "rejected": "InvalidPort"
       },
       "input": {
-        "url": "https://a.example:65536/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:65536/"
       },
       "name": "port too large"
     },
@@ -618,8 +618,8 @@
         "serialized": "https://a.example/"
       },
       "input": {
-        "url": "https://a.example:00443/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:00443/"
       },
       "name": "port leading zeros"
     },
@@ -628,8 +628,8 @@
         "rejected": "InvalidPort"
       },
       "input": {
-        "url": "https://a.example:+80/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:+80/"
       },
       "name": "port plus sign"
     },
@@ -638,8 +638,8 @@
         "rejected": "InvalidPort"
       },
       "input": {
-        "url": "https://a.example:80a/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:80a/"
       },
       "name": "port letters"
     },
@@ -648,8 +648,8 @@
         "rejected": "InvalidPort"
       },
       "input": {
-        "url": "https://a.example:80:80/",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example:80:80/"
       },
       "name": "port twice"
     },
@@ -658,8 +658,8 @@
         "rejected": "InvalidPort"
       },
       "input": {
-        "url": "https://a.example:/",
-        "differs": "空端口多半是拼接错误"
+        "differs": "空端口多半是拼接错误",
+        "url": "https://a.example:/"
       },
       "name": "port empty"
     },
@@ -676,8 +676,8 @@
         "serialized": "https://203.0.113.10/"
       },
       "input": {
-        "url": "https://203.0.113.10/",
-        "differs": null
+        "differs": null,
+        "url": "https://203.0.113.10/"
       },
       "name": "ipv4"
     },
@@ -694,8 +694,8 @@
         "serialized": "https://255.255.255.255/"
       },
       "input": {
-        "url": "https://255.255.255.255/",
-        "differs": null
+        "differs": null,
+        "url": "https://255.255.255.255/"
       },
       "name": "ipv4 max"
     },
@@ -704,8 +704,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://1.2.3.256/",
-        "differs": null
+        "differs": null,
+        "url": "https://1.2.3.256/"
       },
       "name": "ipv4 octet too large"
     },
@@ -714,8 +714,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://127.1/",
-        "differs": "只收规范的四段十进制 IPv4"
+        "differs": "只收规范的四段十进制 IPv4",
+        "url": "https://127.1/"
       },
       "name": "ipv4 short"
     },
@@ -724,8 +724,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://0x7f.0.0.1/",
-        "differs": "只收规范的四段十进制 IPv4"
+        "differs": "只收规范的四段十进制 IPv4",
+        "url": "https://0x7f.0.0.1/"
       },
       "name": "ipv4 hex"
     },
@@ -734,8 +734,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://0177.0.0.1/",
-        "differs": "只收规范的四段十进制 IPv4"
+        "differs": "只收规范的四段十进制 IPv4",
+        "url": "https://0177.0.0.1/"
       },
       "name": "ipv4 octal"
     },
@@ -744,8 +744,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://2130706433/",
-        "differs": "只收规范的四段十进制 IPv4"
+        "differs": "只收规范的四段十进制 IPv4",
+        "url": "https://2130706433/"
       },
       "name": "ipv4 integer"
     },
@@ -754,8 +754,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://017700000001/",
-        "differs": "只收规范的四段十进制 IPv4"
+        "differs": "只收规范的四段十进制 IPv4",
+        "url": "https://017700000001/"
       },
       "name": "ipv4 octal integer"
     },
@@ -764,8 +764,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://1.2.3.4./",
-        "differs": "只收规范的四段十进制 IPv4"
+        "differs": "只收规范的四段十进制 IPv4",
+        "url": "https://1.2.3.4./"
       },
       "name": "ipv4 trailing dot"
     },
@@ -774,8 +774,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://foo.1/",
-        "differs": null
+        "differs": null,
+        "url": "https://foo.1/"
       },
       "name": "numeric last label"
     },
@@ -784,8 +784,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://foo.0x1/",
-        "differs": null
+        "differs": null,
+        "url": "https://foo.0x1/"
       },
       "name": "hex last label"
     },
@@ -802,8 +802,8 @@
         "serialized": "quic://1.2.3.256:1"
       },
       "input": {
-        "url": "quic://1.2.3.256:1",
-        "differs": null
+        "differs": null,
+        "url": "quic://1.2.3.256:1"
       },
       "name": "non-special numeric host"
     },
@@ -820,8 +820,8 @@
         "serialized": "https://[::1]/"
       },
       "input": {
-        "url": "https://[::1]/",
-        "differs": null
+        "differs": null,
+        "url": "https://[::1]/"
       },
       "name": "ipv6 loopback"
     },
@@ -838,8 +838,8 @@
         "serialized": "https://[::1]:8443/"
       },
       "input": {
-        "url": "https://[::1]:8443/",
-        "differs": null
+        "differs": null,
+        "url": "https://[::1]:8443/"
       },
       "name": "ipv6 port"
     },
@@ -856,8 +856,8 @@
         "serialized": "https://[2001:db8::1]/"
       },
       "input": {
-        "url": "https://[2001:DB8::1]/",
-        "differs": null
+        "differs": null,
+        "url": "https://[2001:DB8::1]/"
       },
       "name": "ipv6 upper"
     },
@@ -874,8 +874,8 @@
         "serialized": "https://[1:2:3:4:5:6:7:8]/"
       },
       "input": {
-        "url": "https://[1:2:3:4:5:6:7:8]/",
-        "differs": null
+        "differs": null,
+        "url": "https://[1:2:3:4:5:6:7:8]/"
       },
       "name": "ipv6 full"
     },
@@ -892,8 +892,8 @@
         "serialized": "https://[::ffff:102:304]/"
       },
       "input": {
-        "url": "https://[::ffff:1.2.3.4]/",
-        "differs": null
+        "differs": null,
+        "url": "https://[::ffff:1.2.3.4]/"
       },
       "name": "ipv6 mapped"
     },
@@ -910,8 +910,8 @@
         "serialized": "quic://[::1]:9000"
       },
       "input": {
-        "url": "quic://[::1]:9000",
-        "differs": null
+        "differs": null,
+        "url": "quic://[::1]:9000"
       },
       "name": "ipv6 non-special"
     },
@@ -920,8 +920,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://[::1/",
-        "differs": null
+        "differs": null,
+        "url": "https://[::1/"
       },
       "name": "ipv6 unclosed"
     },
@@ -930,8 +930,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://[::g]/",
-        "differs": null
+        "differs": null,
+        "url": "https://[::g]/"
       },
       "name": "ipv6 bad digit"
     },
@@ -940,8 +940,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://[fe80::1%25en0]/",
-        "differs": null
+        "differs": null,
+        "url": "https://[fe80::1%25en0]/"
       },
       "name": "ipv6 zone"
     },
@@ -950,8 +950,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://[::1]x/",
-        "differs": null
+        "differs": null,
+        "url": "https://[::1]x/"
       },
       "name": "ipv6 tail"
     },
@@ -960,8 +960,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://[127.0.0.1]/",
-        "differs": null
+        "differs": null,
+        "url": "https://[127.0.0.1]/"
       },
       "name": "ipv4 in brackets"
     },
@@ -970,8 +970,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://",
-        "differs": null
+        "differs": null,
+        "url": "https://"
       },
       "name": "scheme only"
     },
@@ -980,8 +980,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://:443/",
-        "differs": null
+        "differs": null,
+        "url": "https://:443/"
       },
       "name": "empty host with port"
     },
@@ -990,8 +990,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://?x",
-        "differs": null
+        "differs": null,
+        "url": "https://?x"
       },
       "name": "empty host with query"
     },
@@ -1000,8 +1000,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https:///a.example/",
-        "differs": "空主机：url 跳过多余的斜杠或留空，这里拒绝"
+        "differs": "空主机：url 跳过多余的斜杠或留空，这里拒绝",
+        "url": "https:///a.example/"
       },
       "name": "empty host with path"
     },
@@ -1010,8 +1010,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "quic://",
-        "differs": "空主机：url 跳过多余的斜杠或留空，这里拒绝"
+        "differs": "空主机：url 跳过多余的斜杠或留空，这里拒绝",
+        "url": "quic://"
       },
       "name": "non-special empty host"
     },
@@ -1020,8 +1020,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "quic:///a",
-        "differs": "空主机：url 跳过多余的斜杠或留空，这里拒绝"
+        "differs": "空主机：url 跳过多余的斜杠或留空，这里拒绝",
+        "url": "quic:///a"
       },
       "name": "non-special empty host with path"
     },
@@ -1030,8 +1030,8 @@
         "rejected": "UserInfo"
       },
       "input": {
-        "url": "https://user:pass@a.example/",
-        "differs": "userinfo 没有正当用途，还能伪装主机"
+        "differs": "userinfo 没有正当用途，还能伪装主机",
+        "url": "https://user:pass@a.example/"
       },
       "name": "user and password"
     },
@@ -1040,8 +1040,8 @@
         "rejected": "UserInfo"
       },
       "input": {
-        "url": "https://@a.example/",
-        "differs": "userinfo 没有正当用途，还能伪装主机"
+        "differs": "userinfo 没有正当用途，还能伪装主机",
+        "url": "https://@a.example/"
       },
       "name": "empty userinfo"
     },
@@ -1050,8 +1050,8 @@
         "rejected": "UserInfo"
       },
       "input": {
-        "url": "https://good.example@evil.example/",
-        "differs": "userinfo 没有正当用途，还能伪装主机"
+        "differs": "userinfo 没有正当用途，还能伪装主机",
+        "url": "https://good.example@evil.example/"
       },
       "name": "host as userinfo"
     },
@@ -1060,8 +1060,8 @@
         "rejected": "UserInfo"
       },
       "input": {
-        "url": "https://good.example:443@evil.example/",
-        "differs": "userinfo 没有正当用途，还能伪装主机"
+        "differs": "userinfo 没有正当用途，还能伪装主机",
+        "url": "https://good.example:443@evil.example/"
       },
       "name": "port as userinfo"
     },
@@ -1070,8 +1070,8 @@
         "rejected": "UserInfo"
       },
       "input": {
-        "url": "https://evil.example%2f@good.example/",
-        "differs": "userinfo 没有正当用途，还能伪装主机"
+        "differs": "userinfo 没有正当用途，还能伪装主机",
+        "url": "https://evil.example%2f@good.example/"
       },
       "name": "encoded slash in userinfo"
     },
@@ -1088,8 +1088,8 @@
         "serialized": "https://a.example/@b"
       },
       "input": {
-        "url": "https://a.example/@b",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/@b"
       },
       "name": "at sign in path"
     },
@@ -1111,8 +1111,8 @@
         "serialized": "https://good.example/?@evil.example/"
       },
       "input": {
-        "url": "https://good.example?@evil.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://good.example?@evil.example/"
       },
       "name": "at sign in query"
     },
@@ -1129,8 +1129,8 @@
         "serialized": "https://good.example/#@evil.example/"
       },
       "input": {
-        "url": "https://good.example#@evil.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://good.example#@evil.example/"
       },
       "name": "at sign in fragment"
     },
@@ -1139,8 +1139,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example\\b",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example\\b"
       },
       "name": "backslash path"
     },
@@ -1149,8 +1149,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https:\\\\a.example\\",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https:\\\\a.example\\"
       },
       "name": "backslash authority"
     },
@@ -1159,8 +1159,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://evil.example\\@good.example/",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://evil.example\\@good.example/"
       },
       "name": "backslash before userinfo"
     },
@@ -1169,8 +1169,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/?a=\\b",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/?a=\\b"
       },
       "name": "backslash in query"
     },
@@ -1179,8 +1179,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "quic://a\\b",
-        "differs": null
+        "differs": null,
+        "url": "quic://a\\b"
       },
       "name": "backslash in non-special host"
     },
@@ -1189,8 +1189,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "quic://a/b\\c",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "quic://a/b\\c"
       },
       "name": "backslash in non-special path"
     },
@@ -1199,8 +1199,8 @@
         "rejected": "MissingAuthority"
       },
       "input": {
-        "url": "https:a.example/",
-        "differs": "没有 // 权限段，调用点都要主机"
+        "differs": "没有 // 权限段，调用点都要主机",
+        "url": "https:a.example/"
       },
       "name": "no slashes"
     },
@@ -1209,8 +1209,8 @@
         "rejected": "MissingAuthority"
       },
       "input": {
-        "url": "https:/a.example/",
-        "differs": "没有 // 权限段，调用点都要主机"
+        "differs": "没有 // 权限段，调用点都要主机",
+        "url": "https:/a.example/"
       },
       "name": "one slash"
     },
@@ -1219,8 +1219,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https:////a.example/",
-        "differs": "空主机：url 跳过多余的斜杠或留空，这里拒绝"
+        "differs": "空主机：url 跳过多余的斜杠或留空，这里拒绝",
+        "url": "https:////a.example/"
       },
       "name": "four slashes"
     },
@@ -1229,8 +1229,8 @@
         "rejected": "MissingAuthority"
       },
       "input": {
-        "url": "quic:a",
-        "differs": "没有 // 权限段，调用点都要主机"
+        "differs": "没有 // 权限段，调用点都要主机",
+        "url": "quic:a"
       },
       "name": "non-special no authority"
     },
@@ -1239,8 +1239,8 @@
         "rejected": "MissingAuthority"
       },
       "input": {
-        "url": "example.com:80",
-        "differs": "没有 // 权限段，调用点都要主机"
+        "differs": "没有 // 权限段，调用点都要主机",
+        "url": "example.com:80"
       },
       "name": "host and port read as scheme"
     },
@@ -1249,8 +1249,8 @@
         "rejected": "MissingAuthority"
       },
       "input": {
-        "url": "mailto:a@example.com",
-        "differs": "没有 // 权限段，调用点都要主机"
+        "differs": "没有 // 权限段，调用点都要主机",
+        "url": "mailto:a@example.com"
       },
       "name": "mailto"
     },
@@ -1259,8 +1259,8 @@
         "rejected": "MissingAuthority"
       },
       "input": {
-        "url": "data:text/plain,x",
-        "differs": "没有 // 权限段，调用点都要主机"
+        "differs": "没有 // 权限段，调用点都要主机",
+        "url": "data:text/plain,x"
       },
       "name": "data"
     },
@@ -1269,8 +1269,8 @@
         "rejected": "MissingAuthority"
       },
       "input": {
-        "url": "javascript:alert(1)",
-        "differs": "没有 // 权限段，调用点都要主机"
+        "differs": "没有 // 权限段，调用点都要主机",
+        "url": "javascript:alert(1)"
       },
       "name": "javascript"
     },
@@ -1279,8 +1279,8 @@
         "rejected": "InvalidScheme"
       },
       "input": {
-        "url": "//a.example/",
-        "differs": null
+        "differs": null,
+        "url": "//a.example/"
       },
       "name": "protocol relative"
     },
@@ -1289,8 +1289,8 @@
         "rejected": "InvalidScheme"
       },
       "input": {
-        "url": "a.example",
-        "differs": null
+        "differs": null,
+        "url": "a.example"
       },
       "name": "bare host"
     },
@@ -1299,8 +1299,8 @@
         "rejected": "InvalidScheme"
       },
       "input": {
-        "url": "",
-        "differs": null
+        "differs": null,
+        "url": ""
       },
       "name": "empty"
     },
@@ -1309,8 +1309,8 @@
         "rejected": "InvalidScheme"
       },
       "input": {
-        "url": ":",
-        "differs": null
+        "differs": null,
+        "url": ":"
       },
       "name": "colon"
     },
@@ -1319,8 +1319,8 @@
         "rejected": "InvalidScheme"
       },
       "input": {
-        "url": "1https://a.example/",
-        "differs": null
+        "differs": null,
+        "url": "1https://a.example/"
       },
       "name": "digit scheme"
     },
@@ -1329,8 +1329,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "ht tp://a.example/",
-        "differs": null
+        "differs": null,
+        "url": "ht tp://a.example/"
       },
       "name": "space in scheme"
     },
@@ -1339,8 +1339,8 @@
         "rejected": "UnsupportedScheme"
       },
       "input": {
-        "url": "ftp://a.example/",
-        "differs": "file、ftp 不是这批调用点的协议"
+        "differs": "file、ftp 不是这批调用点的协议",
+        "url": "ftp://a.example/"
       },
       "name": "ftp"
     },
@@ -1349,8 +1349,8 @@
         "rejected": "UnsupportedScheme"
       },
       "input": {
-        "url": "file:///etc/passwd",
-        "differs": "file、ftp 不是这批调用点的协议"
+        "differs": "file、ftp 不是这批调用点的协议",
+        "url": "file:///etc/passwd"
       },
       "name": "file"
     },
@@ -1359,8 +1359,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": " https://a.example/",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": " https://a.example/"
       },
       "name": "leading space"
     },
@@ -1369,8 +1369,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/\n",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/\n"
       },
       "name": "trailing newline"
     },
@@ -1379,8 +1379,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.ex\tample/",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.ex\tample/"
       },
       "name": "tab in host"
     },
@@ -1389,8 +1389,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.ex\nample/",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.ex\nample/"
       },
       "name": "newline in host"
     },
@@ -1399,8 +1399,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/a\nb",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/a\nb"
       },
       "name": "newline in path"
     },
@@ -1409,8 +1409,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/?a\rb",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/?a\rb"
       },
       "name": "carriage return in query"
     },
@@ -1419,8 +1419,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "ht\ttps://a.example/",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "ht\ttps://a.example/"
       },
       "name": "tab in scheme"
     },
@@ -1429,8 +1429,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a\u0000b.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://a\u0000b.example/"
       },
       "name": "nul in host"
     },
@@ -1439,8 +1439,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/a\u0000b",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/a\u0000b"
       },
       "name": "nul in path"
     },
@@ -1449,8 +1449,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/ab",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/ab"
       },
       "name": "del in path"
     },
@@ -1459,8 +1459,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/a\u001fb",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/a\u001fb"
       },
       "name": "unit separator in path"
     },
@@ -1469,8 +1469,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/a b",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/a b"
       },
       "name": "space in path"
     },
@@ -1479,8 +1479,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a.example/?a b",
-        "differs": "url 删掉或改写后放行，这里拒绝"
+        "differs": "url 删掉或改写后放行，这里拒绝",
+        "url": "https://a.example/?a b"
       },
       "name": "space in query"
     },
@@ -1489,8 +1489,8 @@
         "rejected": "ForbiddenCharacter"
       },
       "input": {
-        "url": "https://a b.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://a b.example/"
       },
       "name": "space in host"
     },
@@ -1499,8 +1499,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://ex%61mple.com/",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "https://ex%61mple.com/"
       },
       "name": "encoded letter in host"
     },
@@ -1509,8 +1509,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a%2fb.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://a%2fb.example/"
       },
       "name": "encoded slash in host"
     },
@@ -1519,8 +1519,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a%00b.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://a%00b.example/"
       },
       "name": "encoded nul in host"
     },
@@ -1529,8 +1529,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "quic://a%41b",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "quic://a%41b"
       },
       "name": "encoded percent in non-special host"
     },
@@ -1547,8 +1547,8 @@
         "serialized": "https://a.example/a%2fb"
       },
       "input": {
-        "url": "https://a.example/a%2fb",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/a%2fb"
       },
       "name": "encoded slash in path"
     },
@@ -1565,8 +1565,8 @@
         "serialized": "https://a.example/a%5cb"
       },
       "input": {
-        "url": "https://a.example/a%5cb",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/a%5cb"
       },
       "name": "encoded backslash in path"
     },
@@ -1583,8 +1583,8 @@
         "serialized": "https://a.example/a%00b"
       },
       "input": {
-        "url": "https://a.example/a%00b",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/a%00b"
       },
       "name": "encoded nul in path"
     },
@@ -1601,8 +1601,8 @@
         "serialized": "https://a.example/%zz"
       },
       "input": {
-        "url": "https://a.example/%zz",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/%zz"
       },
       "name": "bad escape in path"
     },
@@ -1619,8 +1619,8 @@
         "serialized": "https://a.example/100%"
       },
       "input": {
-        "url": "https://a.example/100%",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/100%"
       },
       "name": "bare percent in path"
     },
@@ -1642,8 +1642,8 @@
         "serialized": "https://a.example/?a=100%"
       },
       "input": {
-        "url": "https://a.example/?a=100%",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/?a=100%"
       },
       "name": "bare percent in query"
     },
@@ -1673,8 +1673,8 @@
         "serialized": "https://a.example/?a=%E4%BD%A0+b&c=%2B&d"
       },
       "input": {
-        "url": "https://a.example/?a=%E4%BD%A0+b&c=%2B&d",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/?a=%E4%BD%A0+b&c=%2B&d"
       },
       "name": "escapes in query pairs"
     },
@@ -1683,8 +1683,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "https://a.example/a/../b",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "https://a.example/a/../b"
       },
       "name": "parent segment"
     },
@@ -1693,8 +1693,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "https://a.example/a/./b",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "https://a.example/a/./b"
       },
       "name": "current segment"
     },
@@ -1703,8 +1703,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "https://a.example/..",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "https://a.example/.."
       },
       "name": "parent at root"
     },
@@ -1713,8 +1713,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "https://a.example/a/..",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "https://a.example/a/.."
       },
       "name": "parent at end"
     },
@@ -1723,8 +1723,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "https://a.example/%2e%2e/etc/passwd",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "https://a.example/%2e%2e/etc/passwd"
       },
       "name": "encoded parent"
     },
@@ -1733,8 +1733,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "https://a.example/%2E%2E/b",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "https://a.example/%2E%2E/b"
       },
       "name": "upper encoded parent"
     },
@@ -1743,8 +1743,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "https://a.example/.%2e/b",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "https://a.example/.%2e/b"
       },
       "name": "half encoded parent"
     },
@@ -1753,8 +1753,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "https://a.example/%2e/b",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "https://a.example/%2e/b"
       },
       "name": "encoded current"
     },
@@ -1763,8 +1763,8 @@
         "rejected": "DotSegment"
       },
       "input": {
-        "url": "quic://a.example/a/../b",
-        "differs": "路径穿越：url 折叠后放行，这里直接拒绝"
+        "differs": "路径穿越：url 折叠后放行，这里直接拒绝",
+        "url": "quic://a.example/a/../b"
       },
       "name": "non-special parent"
     },
@@ -1781,8 +1781,8 @@
         "serialized": "https://a.example/a..b/..."
       },
       "input": {
-        "url": "https://a.example/a..b/...",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/a..b/..."
       },
       "name": "dots inside a segment"
     },
@@ -1804,8 +1804,8 @@
         "serialized": "https://a.example/?x=../.."
       },
       "input": {
-        "url": "https://a.example/?x=../..",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/?x=../.."
       },
       "name": "dot-dot in query"
     },
@@ -1822,8 +1822,8 @@
         "serialized": "https://a.example/#../.."
       },
       "input": {
-        "url": "https://a.example/#../..",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/#../.."
       },
       "name": "dot-dot in fragment"
     },
@@ -1840,8 +1840,8 @@
         "serialized": "https://a.example/%252e%252e/b"
       },
       "input": {
-        "url": "https://a.example/%252e%252e/b",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/%252e%252e/b"
       },
       "name": "double encoded parent"
     },
@@ -1858,8 +1858,8 @@
         "serialized": "https://a.example/%2e%2e%2fb"
       },
       "input": {
-        "url": "https://a.example/%2e%2e%2fb",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/%2e%2e%2fb"
       },
       "name": "encoded slash after dots"
     },
@@ -1876,8 +1876,8 @@
         "serialized": "https://a.example/%22%3C%3E%60%7B%7D|^[]'!$&()*+,;=:@~"
       },
       "input": {
-        "url": "https://a.example/\"<>`{}|^[]'!$&()*+,;=:@~",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/\"<>`{}|^[]'!$&()*+,;=:@~"
       },
       "name": "path punctuation"
     },
@@ -1899,8 +1899,8 @@
         "serialized": "https://a.example/?%22%3C%3E%27`{}|^[]"
       },
       "input": {
-        "url": "https://a.example/?\"<>'`{}|^[]",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/?\"<>'`{}|^[]"
       },
       "name": "special query punctuation"
     },
@@ -1922,8 +1922,8 @@
         "serialized": "quic://a.example/?%22%3C%3E'"
       },
       "input": {
-        "url": "quic://a.example/?\"<>'",
-        "differs": null
+        "differs": null,
+        "url": "quic://a.example/?\"<>'"
       },
       "name": "non-special query punctuation"
     },
@@ -1940,8 +1940,8 @@
         "serialized": "https://a.example/#%22%3C%3E%60'{}|^"
       },
       "input": {
-        "url": "https://a.example/#\"<>`'{}|^",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/#\"<>`'{}|^"
       },
       "name": "fragment punctuation"
     },
@@ -1963,8 +1963,8 @@
         "serialized": "https://a.example/?a?b"
       },
       "input": {
-        "url": "https://a.example/?a?b",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/?a?b"
       },
       "name": "question mark in query"
     },
@@ -1981,8 +1981,8 @@
         "serialized": "https://a.example/#a#b"
       },
       "input": {
-        "url": "https://a.example/#a#b",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/#a#b"
       },
       "name": "hash in fragment"
     },
@@ -1999,8 +1999,8 @@
         "serialized": "https://a.example/%E4%BD%A0%E5%A5%BD"
       },
       "input": {
-        "url": "https://a.example/你好",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/你好"
       },
       "name": "non-ascii path"
     },
@@ -2022,8 +2022,8 @@
         "serialized": "https://a.example/?q=%E4%BD%A0%E5%A5%BD"
       },
       "input": {
-        "url": "https://a.example/?q=你好",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/?q=你好"
       },
       "name": "non-ascii query"
     },
@@ -2040,8 +2040,8 @@
         "serialized": "https://a.example/#%E4%BD%A0%E5%A5%BD"
       },
       "input": {
-        "url": "https://a.example/#你好",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/#你好"
       },
       "name": "non-ascii fragment"
     },
@@ -2058,8 +2058,8 @@
         "serialized": "https://a.example/a%E3%80%80b"
       },
       "input": {
-        "url": "https://a.example/a　b",
-        "differs": null
+        "differs": null,
+        "url": "https://a.example/a　b"
       },
       "name": "ideographic space in path"
     },
@@ -2068,8 +2068,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://例子.cn/",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "https://例子.cn/"
       },
       "name": "non-ascii host"
     },
@@ -2078,8 +2078,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "quic://例子.cn:1",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "quic://例子.cn:1"
       },
       "name": "non-ascii non-special host"
     },
@@ -2088,8 +2088,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://ＥＸＡＭＰＬＥ.com/",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "https://ＥＸＡＭＰＬＥ.com/"
       },
       "name": "full-width host"
     },
@@ -2098,82 +2098,82 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a。example/",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "https://a。example/"
       },
       "name": "ideographic full stop"
     },
     {
       "expected": {
-        "scheme": "https",
+        "fragment": null,
         "host": "xn--fiqs8s.example",
         "ip": null,
-        "port": null,
         "path": "/",
+        "port": null,
         "query": null,
-        "fragment": null,
         "queryPairs": [],
+        "scheme": "https",
         "serialized": "https://xn--fiqs8s.example/"
       },
       "input": {
-        "url": "https://xn--fiqs8s.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://xn--fiqs8s.example/"
       },
       "name": "ace label"
     },
     {
       "expected": {
-        "scheme": "https",
+        "fragment": null,
         "host": "xn--fiqs8s.example",
         "ip": null,
-        "port": null,
         "path": "/",
+        "port": null,
         "query": null,
-        "fragment": null,
         "queryPairs": [],
+        "scheme": "https",
         "serialized": "https://xn--fiqs8s.example/"
       },
       "input": {
-        "url": "https://XN--fiqs8s.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://XN--fiqs8s.example/"
       },
       "name": "upper ace label"
     },
     {
       "expected": {
-        "scheme": "https",
+        "fragment": null,
         "host": "xn--a.example",
         "ip": null,
-        "port": null,
         "path": "/",
+        "port": null,
         "query": null,
-        "fragment": null,
         "queryPairs": [],
+        "scheme": "https",
         "serialized": "https://xn--a.example/"
       },
       "input": {
-        "url": "https://xn--a.example/",
-        "differs": "比 url 宽：xn-- 标签按普通 ASCII 处理，不校验 Punycode"
+        "differs": "比 url 宽：xn-- 标签按普通 ASCII 处理，不校验 Punycode",
+        "url": "https://xn--a.example/"
       },
       "name": "bad ace label"
     },
     {
-      "name": "ace prefix only",
-      "input": {
-        "url": "https://xn--.example/",
-        "differs": "比 url 宽：xn-- 标签按普通 ASCII 处理，不校验 Punycode"
-      },
       "expected": {
-        "scheme": "https",
+        "fragment": null,
         "host": "xn--.example",
         "ip": null,
-        "port": null,
         "path": "/",
+        "port": null,
         "query": null,
-        "fragment": null,
         "queryPairs": [],
+        "scheme": "https",
         "serialized": "https://xn--.example/"
-      }
+      },
+      "input": {
+        "differs": "比 url 宽：xn-- 标签按普通 ASCII 处理，不校验 Punycode",
+        "url": "https://xn--.example/"
+      },
+      "name": "ace prefix only"
     },
     {
       "expected": {
@@ -2188,8 +2188,8 @@
         "serialized": "quic://xn--a.example:1"
       },
       "input": {
-        "url": "quic://xn--a.example:1",
-        "differs": null
+        "differs": null,
+        "url": "quic://xn--a.example:1"
       },
       "name": "ace label in non-special host"
     },
@@ -2198,8 +2198,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a!b.example/",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "https://a!b.example/"
       },
       "name": "exclamation in host"
     },
@@ -2208,8 +2208,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a~b.example/",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "https://a~b.example/"
       },
       "name": "tilde in host"
     },
@@ -2218,8 +2218,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a$b.example/",
-        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA"
+        "differs": "主机只收 [A-Za-z0-9._-]，不带 IDNA",
+        "url": "https://a$b.example/"
       },
       "name": "dollar in host"
     },
@@ -2228,8 +2228,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a..b.example/",
-        "differs": "空标签不是可解析的主机名"
+        "differs": "空标签不是可解析的主机名",
+        "url": "https://a..b.example/"
       },
       "name": "empty label"
     },
@@ -2238,8 +2238,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://.a.example/",
-        "differs": "空标签不是可解析的主机名"
+        "differs": "空标签不是可解析的主机名",
+        "url": "https://.a.example/"
       },
       "name": "leading dot"
     },
@@ -2248,8 +2248,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://./",
-        "differs": "空标签不是可解析的主机名"
+        "differs": "空标签不是可解析的主机名",
+        "url": "https://./"
       },
       "name": "only a dot"
     },
@@ -2258,8 +2258,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a<b.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://a<b.example/"
       },
       "name": "angle bracket in host"
     },
@@ -2268,8 +2268,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a|b.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://a|b.example/"
       },
       "name": "pipe in host"
     },
@@ -2278,8 +2278,8 @@
         "rejected": "InvalidHost"
       },
       "input": {
-        "url": "https://a^b.example/",
-        "differs": null
+        "differs": null,
+        "url": "https://a^b.example/"
       },
       "name": "caret in host"
     }
