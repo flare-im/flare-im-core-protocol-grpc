@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy or check the public proto snapshot bundled in flare-proto.
 
-The snapshot under crates/flare-proto/generated/proto is generated from flare-im-protocol at the
+The snapshot under crates/flare-proto/generated/proto is generated from flare-im-core-protocol at the
 pinned revision; never edit it by hand. --check is the CI gate.
 """
 
@@ -21,7 +21,7 @@ def git(source, *args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT.parent / "flare-im-protocol")
+    parser.add_argument("--source", type=Path, default=ROOT.parent / "flare-im-core-protocol")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--revision", help="Git commit or tag to copy into the binding")

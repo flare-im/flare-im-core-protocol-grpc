@@ -101,7 +101,7 @@ let page = pagination_first(20);
 
 该包在构建期间使用 `prost-build` 和一个内置（vendored）的 `protoc` 二进制文件，
 因此使用者无需为了消费该 crate 而安装系统级的 protobuf 编译器。`generated/proto` 下的 `.proto` 文件
-是 `flare-im-protocol`（真源）在 `proto-source-revision` 处的生成快照，随包发布；只能用
+是 `flare-im-core-protocol`（真源）在 `proto-source-revision` 处的生成快照，随包发布；只能用
 `scripts/sync-common-proto.py --revision <commit>` 更新，CI 跑 `--check`。
 
 ## 相关 Crate
@@ -146,4 +146,4 @@ let page = pagination_first(20);
 
 ## 兼容性
 
-线协议变更由服务端与 SDK 维护者共同评审。服务 RPC 定义放在 [flare-im-protocol-grpc](https://github.com/flare-im/flare-im-protocol-grpc)，影响生成代码的变更需要协调发布。
+线协议变更由服务端与 SDK 维护者共同评审。服务 RPC 定义放在 [flare-im-core-protocol-grpc](https://github.com/flare-im/flare-im-core-protocol-grpc)，影响生成代码的变更需要协调发布。

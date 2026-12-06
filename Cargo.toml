@@ -6,8 +6,8 @@ rust-version = "1.94.0"
 authors = ["Flare Team"]
 license = "Apache-2.0"
 description = "Flare IM gRPC 服务 proto 生成（tonic client/server + 消息），依赖 flare-proto 基础类型"
-repository = "https://github.com/flare-im/flare-im-protocol-grpc"
-homepage = "https://github.com/flare-im/flare-im-protocol-grpc"
+repository = "https://github.com/flare-im/flare-im-core-protocol-grpc"
+homepage = "https://github.com/flare-im/flare-im-core-protocol-grpc"
 documentation = "https://docs.rs/flare-grpc-proto"
 
 [dependencies]

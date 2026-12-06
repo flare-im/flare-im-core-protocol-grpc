@@ -137,6 +137,6 @@ use flare_grpc_proto::Message;      // 从 flare_proto 再导出的公共消息�
 
 ## 协同变更
 
-先合入 [flare-im-protocol](https://github.com/flare-im/flare-im-protocol) 的线协议变更，再生成 gRPC 绑定并校验受影响的服务端和 SDK 调用方。
+先合入 [flare-im-core-protocol](https://github.com/flare-im/flare-im-core-protocol) 的线协议变更，再生成 gRPC 绑定并校验受影响的服务端和 SDK 调用方。
 
 共享 Rust 类型由 [`flare-proto`](crates/flare-proto) 独立发布。用 `python3 scripts/sync-common-proto.py --revision <commit>` 更新公共协议快照，CI 会按记录的源码提交校验。

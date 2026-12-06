@@ -87,7 +87,7 @@ let page = pagination_first(20);
 The package uses `prost-build` and a vendored `protoc` binary during builds, so
 users do not need to install a system protobuf compiler just to consume the
 crate. The `.proto` files under `generated/proto` are a generated snapshot of
-`flare-im-protocol` at `proto-source-revision` (the source of truth); they are
+`flare-im-core-protocol` at `proto-source-revision` (the source of truth); they are
 included in the published package. Update them only with
 `scripts/sync-common-proto.py --revision <commit>`; CI runs `--check`.
 
@@ -125,4 +125,4 @@ The business-neutral `flare-im-plugin-protocol` crate lives in [flare-im-plugin-
 
 ## Compatibility
 
-Review wire changes with the server and SDK maintainers. Keep service RPC definitions in [flare-im-protocol-grpc](https://github.com/flare-im/flare-im-protocol-grpc) and coordinate releases when generated consumers change.
+Review wire changes with the server and SDK maintainers. Keep service RPC definitions in [flare-im-core-protocol-grpc](https://github.com/flare-im/flare-im-core-protocol-grpc) and coordinate releases when generated consumers change.
