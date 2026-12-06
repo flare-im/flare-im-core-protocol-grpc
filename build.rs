@@ -62,7 +62,56 @@ fn generator() -> Result<tonic_prost_build::Builder, std::env::VarError> {
         .file_descriptor_set_path(
             PathBuf::from(std::env::var("OUT_DIR")?).join("grpc_descriptor.bin"),
         )
-        .extern_path(".flare.common.v1", "::flare_proto::flare::common::v1");
+        .extern_path(".flare.common.v1", "::flare_proto::flare::common::v1")
+        // 为 HTTP 网关直连 proto message 提供 serde 序列化能力
+        .type_attribute(
+            ".flare.media.v1.GenerateUploadUrlRequest",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.GenerateUploadUrlResponse",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.GetFileUrlRequest",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.GetFileInfoRequest",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.DeleteFileRequest",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.DeleteFileResponse",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.CreateReferenceRequest",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.DeleteReferenceRequest",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.CleanupOrphanedAssetsResponse",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.SetObjectAclRequest",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.AccessControlEntry",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        )
+        .type_attribute(
+            ".flare.media.v1.DescribeBucketRequest",
+            "#[derive(serde::Serialize, serde::Deserialize)]",
+        );
 
     // 控制面 outbox 以 JSON 存投影载荷,整个包派生 serde
     Ok(config.type_attribute(
