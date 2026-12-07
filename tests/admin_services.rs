@@ -2,14 +2,14 @@
 //!
 //! 三个服务都是新增的独立服务；已有服务的方法集合不变，由各实现方继续编译来保证。
 
-use flare_grpc_proto::capability::{
+use flare_im_core_protocol_grpc::capability::{
     AdminAppRuntime, AppCapabilityState, AppCapabilityStates, capability_admin_service_server,
 };
-use flare_grpc_proto::conversation::{
+use flare_im_core_protocol_grpc::conversation::{
     AdminGetConversationRequest, AdminListConversationsRequest, AdminListParticipantsRequest,
     AdminListParticipantsResponse, conversation_admin_service_server,
 };
-use flare_grpc_proto::signaling::online::{
+use flare_im_core_protocol_grpc::signaling::online::{
     AdminGetUserPresenceRequest, AdminListUserDevicesRequest, online_admin_service_server,
 };
 use prost::Message as _;

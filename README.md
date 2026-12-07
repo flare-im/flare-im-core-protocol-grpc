@@ -1,4 +1,4 @@
-# flare-grpc-proto
+# flare-im-core-protocol-grpc
 
 English · [Simplified Chinese](README.zh-CN.md)
 
@@ -37,9 +37,9 @@ library to obtain each service's client / server types and message definitions.
 
 | Component | Description |
 |------|------|
-| **`flare-proto`** | Domain models and common types (such as `flare.common.v1`, the `Message` body, etc.) |
-| **`flare-access-contract`** | Signed access, recovery, release and trust documents, plus schema validation and verification |
-| **This crate** | The `.proto` files and compiled artifacts for each gRPC service; references the common packages in `flare_proto` via `extern_path` to avoid duplicate generation |
+| **`flare-im-core-protocol-grpc-types`** | Domain models and common types (such as `flare.common.v1`, the `Message` body, etc.) |
+| **`flare-im-core-protocol-grpc-access`** | Signed access, recovery, release and trust documents, plus schema validation and verification |
+| **This crate** | The `.proto` files and compiled artifacts for each gRPC service; references the common packages in `flare_im_core_protocol_grpc_types` via `extern_path` to avoid duplicate generation |
 
 ## Directory structure
 
@@ -74,14 +74,14 @@ to reduce ambiguity over identically named imports.
 ## Dependencies
 
 - **Rust**: see `rust-version` in the root `Cargo.toml` (currently **1.94+**, Edition **2024**).
-- **crates**: `flare-proto`, `prost`, `tonic`, `serde`, and others — see `Cargo.toml` for details.
+- **crates**: `flare-im-core-protocol-grpc-types`, `prost`, `tonic`, `serde`, and others — see `Cargo.toml` for details.
 
-> The path to `flare-proto` is authoritatively defined in **`Cargo.toml`**; it may use a relative path anchor under different workspace layouts.
+> The path to `flare-im-core-protocol-grpc-types` is authoritatively defined in **`Cargo.toml`**; it may use a relative path anchor under different workspace layouts.
 
 ## Build
 
 ```bash
-cargo build -p flare-grpc-proto
+cargo build -p flare-im-core-protocol-grpc
 ```
 
 After modifying any `proto/*.proto` or the pinned snapshot under `crates/flare-proto/generated/proto`, rebuilding will trigger `build.rs` to regenerate the code.
@@ -89,7 +89,7 @@ After modifying any `proto/*.proto` or the pinned snapshot under `crates/flare-p
 ## Packaging
 
 `cargo package --workspace` verifies both crates together with Cargo's local package registry.
-Publish `flare-proto` 2.2.0 before `flare-grpc-proto` 2.3.0. The gRPC crate uses the common
+Publish `flare-im-core-protocol-grpc-types` 2.2.0 before `flare-im-core-protocol-grpc` 2.3.0. The gRPC crate uses the common
 notification types first shipped in 2.2.0.
 
 ## Usage
@@ -98,15 +98,15 @@ In another crate's `Cargo.toml`:
 
 ```toml
 [dependencies]
-flare-grpc-proto = "2.2"
+flare-im-core-protocol-grpc = "1.0"
 ```
 
 Reference modules as needed, for example:
 
 ```rust
-use flare_grpc_proto::message;      // flare.message.v1 service types
-use flare_grpc_proto::conversation; // Conversation service (some symbols available in non-wasm builds)
-use flare_grpc_proto::Message;      // The common message type re-exported from flare_proto
+use flare_im_core_protocol_grpc::message;      // flare.message.v1 service types
+use flare_im_core_protocol_grpc::conversation; // Conversation service (some symbols available in non-wasm builds)
+use flare_im_core_protocol_grpc::Message;      // The common message type re-exported from flare_im_core_protocol_grpc_types
 ```
 
 The exact paths are authoritatively defined by the `pub mod` and `pub use` in `src/lib.rs`.
@@ -114,7 +114,7 @@ The exact paths are authoritatively defined by the `pub mod` and `pub use` in `s
 ## Generation options
 
 - **Client / Server**: both enabled in `build.rs` (`build_client(true)`, `build_server(true)`).
-- **Well-known types**: `compile_well_known_types(false)`, aligned with the `flare-proto` strategy.
+- **Well-known types**: `compile_well_known_types(false)`, aligned with the `flare-im-core-protocol-grpc-types` strategy.
 - **Serde**: some `flare.media.v1` requests/responses have `Serialize` / `Deserialize` attached in `build.rs`, to facilitate scenarios such as HTTP gateways.
 
 ## License
@@ -130,7 +130,7 @@ Licensed under the [Apache License 2.0](LICENSE).
 | **Get it running in five minutes** | [QUICKSTART](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.md) — start the services, hand-sign a token, and call the APIs, **without building your own user system** |
 | Integrate your own user system | Implement `TokenValidator` (`CoreJwtTokenValidator` for local signature verification / `HttpHookTokenValidator` to call your own endpoint) |
 | Add your own business rules | The 9 extension points of `flare-im-core-hooks`: PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction / ConversationLifecycle / ConversationMember / GetConversationParticipants |
-| Build a UI | [`@flare-im/vue-ui`](https://www.npmjs.com/package/@flare-im/vue-ui) — 107 components, with a contract consistent across four platforms |
+| Build a UI | [`@flare-im/design-vue`](https://www.npmjs.com/package/@flare-im/design-vue) — 107 components, with a contract consistent across four platforms |
 | Report a security issue | [SECURITY.md](.github/SECURITY.md), **please do not open a public issue** |
 
 ## When you need an account system and IM business features
@@ -153,4 +153,4 @@ Inquiries: `flare1522@163.com`
 
 Land wire-level changes in [flare-im-core-protocol](https://github.com/flare-im/flare-im-core-protocol) first. Then regenerate gRPC bindings and verify the affected server and SDK callers.
 
-The independent [`flare-proto`](crates/flare-proto) crate publishes the shared Rust model types. Its `proto-source-revision` pins a snapshot from `flare-im-core-protocol`. Run `python3 scripts/sync-common-proto.py --revision <commit>` to refresh it after a schema change. CI compares the packaged snapshot to the pinned commit.
+The independent [`flare-im-core-protocol-grpc-types`](crates/flare-proto) crate publishes the shared Rust model types. Its `proto-source-revision` pins a snapshot from `flare-im-core-protocol`. Run `python3 scripts/sync-common-proto.py --revision <commit>` to refresh it after a schema change. CI compares the packaged snapshot to the pinned commit.

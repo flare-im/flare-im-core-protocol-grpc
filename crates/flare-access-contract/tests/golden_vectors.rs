@@ -6,12 +6,12 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use ed25519_dalek::SigningKey;
 use serde_json::{Value, json};
 
-use flare_access_contract::manifest::{ClientPolicy, POLICY_BOUNDS};
-use flare_access_contract::parsed_url::ParsedUrl;
-use flare_access_contract::trust::sign::{
+use flare_im_core_protocol_grpc_access::manifest::{ClientPolicy, POLICY_BOUNDS};
+use flare_im_core_protocol_grpc_access::parsed_url::ParsedUrl;
+use flare_im_core_protocol_grpc_access::trust::sign::{
     Signer, encode_public_key, issue_key_cert, sign_envelope, sign_keystate,
 };
-use flare_access_contract::trust::{
+use flare_im_core_protocol_grpc_access::trust::{
     Envelope, KeyCert, KeyScope, KeyState, SerialCheck, TrustRoots, TrustStore, check_serial,
 };
 
@@ -322,7 +322,7 @@ fn trust_roots_json(keys: &Keys) -> Value {
 }
 
 fn eval_verify(input: &Value) -> Value {
-    let roots: Vec<flare_access_contract::trust::TrustRootConfig> =
+    let roots: Vec<flare_im_core_protocol_grpc_access::trust::TrustRootConfig> =
         serde_json::from_value(input["trustRoots"].clone()).unwrap();
     let mut trust = TrustStore::new(
         TrustRoots::from_config(&roots).unwrap(),
@@ -339,7 +339,7 @@ fn eval_verify(input: &Value) -> Value {
         other => vec![b' '; other["oversizeBytes"].as_u64().unwrap() as usize],
     };
     let max_serial = input["maxSerial"].as_u64();
-    let error = |error: flare_access_contract::trust::TrustError| json!({ "error": { "code": error.code(), "kind": error.kind().as_str() } });
+    let error = |error: flare_im_core_protocol_grpc_access::trust::TrustError| json!({ "error": { "code": error.code(), "kind": error.kind().as_str() } });
     let serial_check = |serial: u64| match check_serial(serial, max_serial) {
         Ok(SerialCheck::Newer) => Ok("newer"),
         Ok(SerialCheck::Same) => Ok("same"),

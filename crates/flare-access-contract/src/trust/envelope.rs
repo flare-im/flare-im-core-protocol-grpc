@@ -170,7 +170,7 @@ impl Envelope {
 }
 
 /// 用 `verify_strict` 校验一条签名：拒绝非规范 S 与小阶公钥，
-/// 与 `flare-im-plugin-protocol` 发布者签名使用同一实现与同一严格度。
+/// 与 `flare-im-plugin-sdk-protocol` 发布者签名使用同一实现与同一严格度。
 pub(crate) fn verify_signature(
     key: &VerifyingKey,
     payload_type: &str,

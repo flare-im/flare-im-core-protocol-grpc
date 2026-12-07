@@ -7,33 +7,33 @@ English · [Simplified Chinese](README.zh-CN.md)
 The open-source stack provides business-neutral messaging and pluggable authentication. Use the Core quickstart with a locally signed token or integrate your identity service through the Core authentication contract. The Flare IM business layer provides accounts, contacts and groups in a separate stack. See [Governance](.github/GOVERNANCE.md) for the boundary.
 
 
-[![Crates.io](https://img.shields.io/crates/v/flare-proto.svg)](https://crates.io/crates/flare-proto)
-[![Documentation](https://docs.rs/flare-proto/badge.svg)](https://docs.rs/flare-proto)
+[![Crates.io](https://img.shields.io/crates/v/flare-im-core-protocol-grpc-types.svg)](https://crates.io/crates/flare-im-core-protocol-grpc-types)
+[![Documentation](https://docs.rs/flare-im-core-protocol-grpc-types/badge.svg)](https://docs.rs/flare-im-core-protocol-grpc-types)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.94%2B-orange.svg)](https://www.rust-lang.org/)
 
-`flare-proto` contains the shared protobuf model layer for Flare IM.
+`flare-im-core-protocol-grpc-types` contains the shared protobuf model layer for Flare IM.
 It publishes the generated Rust types for common envelopes, messages,
 conversation sync payloads, metadata, notifications, data packets, and
 event-bus envelopes.
 
 This crate intentionally stays focused on common wire contracts. gRPC service
-stubs and tonic clients live in `flare-grpc-proto`.
+stubs and tonic clients live in `flare-im-core-protocol-grpc`.
 
-API documentation: [docs.rs/flare-proto](https://docs.rs/flare-proto)
+API documentation: [docs.rs/flare-im-core-protocol-grpc-types](https://docs.rs/flare-im-core-protocol-grpc-types)
 
 ## Installation
 
 ```toml
 [dependencies]
-flare-proto = "2.2"
+flare-im-core-protocol-grpc-types = "1.0"
 ```
 
 Optional feature flags are reserved for client and server integrations:
 
 ```toml
-flare-proto = { version = "2.2", features = ["client"] }
-flare-proto = { version = "2.2", features = ["server"] }
+flare-im-core-protocol-grpc-types = { version = "1.0", features = ["client"] }
+flare-im-core-protocol-grpc-types = { version = "1.0", features = ["server"] }
 ```
 
 ## What Is Included
@@ -49,8 +49,8 @@ flare-proto = { version = "2.2", features = ["server"] }
 ## Quick Start
 
 ```rust
-use flare_proto::common::message_content::Content;
-use flare_proto::{
+use flare_im_core_protocol_grpc_types::common::message_content::Content;
+use flare_im_core_protocol_grpc_types::{
     Message,
     MessageContent,
     MessageContentExt,
@@ -95,8 +95,8 @@ included in the published package. Update them only with
 
 | Crate | Purpose |
 |-------|---------|
-| `flare-proto` | Common protobuf model types and helpers. |
-| `flare-grpc-proto` | gRPC service definitions and tonic-generated stubs. |
+| `flare-im-core-protocol-grpc-types` | Common protobuf model types and helpers. |
+| `flare-im-core-protocol-grpc` | gRPC service definitions and tonic-generated stubs. |
 | `flare-im-server-runtime` | Server-side runtime, transport, messaging, auth, and telemetry infrastructure. |
 
 ## License
@@ -121,7 +121,7 @@ The open-source Core provides messaging infrastructure. You can connect your own
 
 ## Plugin platform protocol
 
-The business-neutral `flare-im-plugin-protocol` crate lives in [flare-im-plugin-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-im-plugin-protocol). Core, client SDKs and plugin hosts share its Manifest, publisher signatures, Registry, app grant and lifecycle contracts. It is independent of business plugin repositories and marketplace availability.
+The business-neutral `flare-im-plugin-sdk-protocol` crate lives in [flare-im-plugin-sdk-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-im-plugin-protocol). Core, client SDKs and plugin hosts share its Manifest, publisher signatures, Registry, app grant and lifecycle contracts. It is independent of business plugin repositories and marketplace availability.
 
 ## Compatibility
 

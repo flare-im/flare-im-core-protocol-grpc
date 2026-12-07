@@ -1,5 +1,7 @@
 //! Wire contract only; no claim of receiver/Platform API acceptance.
-use flare_grpc_proto::control::{ApiKeyMode, CredentialKey, CredentialsProjectionUpsert};
+use flare_im_core_protocol_grpc::control::{
+    ApiKeyMode, CredentialKey, CredentialsProjectionUpsert,
+};
 use prost::Message;
 
 #[test]

@@ -1,17 +1,17 @@
 [package]
-name = "flare-grpc-proto"
-version = "2.4.0"
+name = "flare-im-core-protocol-grpc"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.94.0"
 authors = ["Flare Team"]
 license = "Apache-2.0"
-description = "Flare IM gRPC 服务 proto 生成（tonic client/server + 消息），依赖 flare-proto 基础类型"
+description = "Flare IM gRPC 服务 proto 生成（tonic client/server + 消息），依赖 flare-im-core-protocol-grpc-types 基础类型"
 repository = "https://github.com/flare-im/flare-im-core-protocol-grpc"
 homepage = "https://github.com/flare-im/flare-im-core-protocol-grpc"
-documentation = "https://docs.rs/flare-grpc-proto"
+documentation = "https://docs.rs/flare-im-core-protocol-grpc"
 
 [dependencies]
-flare-proto = { version = "2.2.0", path = "crates/flare-proto" }
+flare-im-core-protocol-grpc-types = { version = "1.0.0", path = "crates/flare-proto" }
 prost = "0.14"
 prost-types = "0.14"
 tonic = "0.14"
@@ -19,7 +19,7 @@ tonic-prost = "0.14"
 serde = { version = "1", features = ["derive"] }
 
 [build-dependencies]
-flare-proto = { version = "2.2.0", path = "crates/flare-proto" }
+flare-im-core-protocol-grpc-types = { version = "1.0.0", path = "crates/flare-proto" }
 tonic-prost-build = "0.14"
 
 [workspace]

@@ -1,4 +1,4 @@
-# flare-grpc-proto
+# flare-im-core-protocol-grpc
 
 [English](README.md) · 简体中文
 
@@ -31,8 +31,8 @@ Flare IM 的 **gRPC 服务层 Protocol Buffers** 与 **Rust 生成代码**（`to
 
 | 组件 | 说明 |
 |------|------|
-| **`flare-proto`** | 域模型与公共类型（如 `flare.common.v1`、消息体 `Message` 等） |
-| **本 crate** | 各 gRPC 服务的 `.proto` 与编译产物；通过 `extern_path` 引用 `flare_proto` 中的公共包，避免重复生成 |
+| **`flare-im-core-protocol-grpc-types`** | 域模型与公共类型（如 `flare.common.v1`、消息体 `Message` 等） |
+| **本 crate** | 各 gRPC 服务的 `.proto` 与编译产物；通过 `extern_path` 引用 `flare_im_core_protocol_grpc_types` 中的公共包，避免重复生成 |
 
 ## 目录结构
 
@@ -65,14 +65,14 @@ flare-grpc-proto/
 ## 依赖
 
 - **Rust**：见根目录 `Cargo.toml` 中 `rust-version`（当前为 **1.94+**，Edition **2024**）。
-- **crate**：`flare-proto`、`prost`、`tonic`、`serde` 等，详见 `Cargo.toml`。
+- **crate**：`flare-im-core-protocol-grpc-types`、`prost`、`tonic`、`serde` 等，详见 `Cargo.toml`。
 
-> `flare-proto` 的 path 以 **`Cargo.toml`** 为准；在不同工作区布局下可能使用相对路径锚定。
+> `flare-im-core-protocol-grpc-types` 的 path 以 **`Cargo.toml`** 为准；在不同工作区布局下可能使用相对路径锚定。
 
 ## 构建
 
 ```bash
-cargo build -p flare-grpc-proto
+cargo build -p flare-im-core-protocol-grpc
 ```
 
 修改任意 `proto/*.proto` 或 `crates/flare-proto/generated/proto` 的固定快照后，重新构建即可触发 `build.rs` 重新生成代码。
@@ -80,7 +80,7 @@ cargo build -p flare-grpc-proto
 ## 打包
 
 `cargo package --workspace` 通过 Cargo 的临时本地 registry 一起验证两个 crate。
-发布时先发布 `flare-proto` 2.2.0，再发布 `flare-grpc-proto` 2.3.0。gRPC 使用了 2.2.0 新增的公共通知类型。
+发布时先发布 `flare-im-core-protocol-grpc-types` 2.2.0，再发布 `flare-im-core-protocol-grpc` 2.3.0。gRPC 使用了 2.2.0 新增的公共通知类型。
 
 ## 使用方式
 
@@ -88,15 +88,15 @@ cargo build -p flare-grpc-proto
 
 ```toml
 [dependencies]
-flare-grpc-proto = "2.2"
+flare-im-core-protocol-grpc = "1.0"
 ```
 
 按需引用模块，例如：
 
 ```rust
-use flare_grpc_proto::message;      // flare.message.v1 服务类型
-use flare_grpc_proto::conversation; // 会话服务（非 wasm 时部分符号可用）
-use flare_grpc_proto::Message;      // 从 flare_proto 再导出的公共消息类型
+use flare_im_core_protocol_grpc::message;      // flare.message.v1 服务类型
+use flare_im_core_protocol_grpc::conversation; // 会话服务（非 wasm 时部分符号可用）
+use flare_im_core_protocol_grpc::Message;      // 从 flare_im_core_protocol_grpc_types 再导出的公共消息类型
 ```
 
 具体路径以 `src/lib.rs` 中的 `pub mod` 与 `pub use` 为准。
@@ -104,7 +104,7 @@ use flare_grpc_proto::Message;      // 从 flare_proto 再导出的公共消息�
 ## 生成选项说明
 
 - **Client / Server**：均在 `build.rs` 中开启（`build_client(true)`, `build_server(true)`）。
-- **Well-known types**：`compile_well_known_types(false)`，与 `flare-proto` 策略对齐。
+- **Well-known types**：`compile_well_known_types(false)`，与 `flare-im-core-protocol-grpc-types` 策略对齐。
 - **Serde**：部分 `flare.media.v1` 请求/响应在 `build.rs` 中附加 `Serialize` / `Deserialize`，便于 HTTP 网关等场景。
 
 ## 许可
@@ -120,7 +120,7 @@ use flare_grpc_proto::Message;      // 从 flare_proto 再导出的公共消息�
 | **五分钟跑起来** | [QUICKSTART](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.zh-CN.md) —— 起服务、手签 token、调通接口，**不需要自建用户体系** |
 | 接入自己的用户系统 | 实现 `TokenValidator`（`CoreJwtTokenValidator` 本地验签 / `HttpHookTokenValidator` 调你的接口） |
 | 加自己的业务规则 | `flare-im-core-hooks` 的 9 个扩展点：PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction / ConversationLifecycle / ConversationMember / GetConversationParticipants |
-| 做界面 | [`@flare-im/vue-ui`](https://www.npmjs.com/package/@flare-im/vue-ui) —— 107 个组件，四端一致的契约 |
+| 做界面 | [`@flare-im/design-vue`](https://www.npmjs.com/package/@flare-im/design-vue) —— 107 个组件，四端一致的契约 |
 | 报安全问题 | [SECURITY.md](.github/SECURITY.md)，**请勿开公开 issue** |
 
 ## 需要账号体系与 IM 业务能力时
@@ -139,4 +139,4 @@ use flare_grpc_proto::Message;      // 从 flare_proto 再导出的公共消息�
 
 先合入 [flare-im-core-protocol](https://github.com/flare-im/flare-im-core-protocol) 的线协议变更，再生成 gRPC 绑定并校验受影响的服务端和 SDK 调用方。
 
-共享 Rust 类型由 [`flare-proto`](crates/flare-proto) 独立发布。用 `python3 scripts/sync-common-proto.py --revision <commit>` 更新公共协议快照，CI 会按记录的源码提交校验。
+共享 Rust 类型由 [`flare-im-core-protocol-grpc-types`](crates/flare-proto) 独立发布。用 `python3 scripts/sync-common-proto.py --revision <commit>` 更新公共协议快照，CI 会按记录的源码提交校验。

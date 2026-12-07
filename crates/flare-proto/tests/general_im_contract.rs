@@ -1,9 +1,9 @@
-use flare_proto::common::data_packet::Payload as DataPayload;
-use flare_proto::common::event::Payload as EventPayload;
-use flare_proto::common::message_content::Content;
-use flare_proto::common::push_result::Result as PushResultPayload;
-use flare_proto::common::sync_slice_item::Payload as SyncSlicePayload;
-use flare_proto::common::{
+use flare_im_core_protocol_grpc_types::common::data_packet::Payload as DataPayload;
+use flare_im_core_protocol_grpc_types::common::event::Payload as EventPayload;
+use flare_im_core_protocol_grpc_types::common::message_content::Content;
+use flare_im_core_protocol_grpc_types::common::push_result::Result as PushResultPayload;
+use flare_im_core_protocol_grpc_types::common::sync_slice_item::Payload as SyncSlicePayload;
+use flare_im_core_protocol_grpc_types::common::{
     CapabilityPacket, ContentVisibility, ConversationsSync, ConversationsSyncRes, DataPacket,
     ErrorCode, ErrorDetail, Event, EventType, Message, MessageContent, MessageRetentionLifecycle,
     MessageRetentionPolicy, MessageRetentionScheduledEvent, MessageRetentionState, MessageType,
@@ -32,10 +32,10 @@ fn message_uses_typed_content_and_split_sequences() {
     assert_eq!(message.conversation_seq, 42);
     assert_eq!(message.message_seq, Some(7));
 
-    let encoded = flare_proto::encode_message_content(&message).unwrap();
+    let encoded = flare_im_core_protocol_grpc_types::encode_message_content(&message).unwrap();
     assert!(!encoded.is_empty());
 
-    let decoded = flare_proto::decode_message_content(&encoded).unwrap();
+    let decoded = flare_im_core_protocol_grpc_types::decode_message_content(&encoded).unwrap();
     match decoded.content {
         Some(Content::Text(text)) => assert_eq!(text.text, "hello"),
         other => panic!("expected typed text content, got {other:?}"),

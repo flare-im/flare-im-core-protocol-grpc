@@ -1,13 +1,13 @@
 //! 四份公开 JSON Schema 的真源是本 crate 的 Rust 类型；这里保证 `flare-access-contract/schemas/` 不漂移。
 //!
 //! 类型变了就重新生成并审阅 diff：
-//! `FLARE_ACCESS_WRITE_SCHEMAS=1 cargo test -p flare-access-contract --test json_schemas`。
+//! `FLARE_ACCESS_WRITE_SCHEMAS=1 cargo test -p flare-im-core-protocol-grpc-access --test json_schemas`。
 
 use std::fs;
 use std::path::PathBuf;
 
-use flare_access_contract::manifest::{AccessManifest, ReleaseManifest};
-use flare_access_contract::trust::{KeyCert, KeyState};
+use flare_im_core_protocol_grpc_access::manifest::{AccessManifest, ReleaseManifest};
+use flare_im_core_protocol_grpc_access::trust::{KeyCert, KeyState};
 use schemars::{JsonSchema, schema_for};
 use serde_json::{Value, json};
 

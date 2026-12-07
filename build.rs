@@ -62,7 +62,10 @@ fn generator() -> Result<tonic_prost_build::Builder, std::env::VarError> {
         .file_descriptor_set_path(
             PathBuf::from(std::env::var("OUT_DIR")?).join("grpc_descriptor.bin"),
         )
-        .extern_path(".flare.common.v1", "::flare_proto::flare::common::v1")
+        .extern_path(
+            ".flare.common.v1",
+            "::flare_im_core_protocol_grpc_types::flare::common::v1",
+        )
         // 为 HTTP 网关直连 proto message 提供 serde 序列化能力
         .type_attribute(
             ".flare.media.v1.GenerateUploadUrlRequest",

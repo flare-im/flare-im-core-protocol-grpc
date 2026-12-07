@@ -1,4 +1,4 @@
-//! `flare-proto` 辅助：`Any` 打包工具。
+//! `flare-im-core-protocol-grpc-types` 辅助：`Any` 打包工具。
 
 use prost::Message as ProstMessage;
 use prost_types::Any;

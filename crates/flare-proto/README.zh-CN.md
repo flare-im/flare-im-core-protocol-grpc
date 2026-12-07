@@ -25,31 +25,31 @@
 > 边界详情见 [GOVERNANCE.md](.github/GOVERNANCE.md)。
 
 
-[![Crates.io](https://img.shields.io/crates/v/flare-proto.svg)](https://crates.io/crates/flare-proto)
-[![Documentation](https://docs.rs/flare-proto/badge.svg)](https://docs.rs/flare-proto)
+[![Crates.io](https://img.shields.io/crates/v/flare-im-core-protocol-grpc-types.svg)](https://crates.io/crates/flare-im-core-protocol-grpc-types)
+[![Documentation](https://docs.rs/flare-im-core-protocol-grpc-types/badge.svg)](https://docs.rs/flare-im-core-protocol-grpc-types)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.94%2B-orange.svg)](https://www.rust-lang.org/)
 
-`flare-proto` 包含 Flare IM 的共享 protobuf 模型层。它发布用于通用信封、
+`flare-im-core-protocol-grpc-types` 包含 Flare IM 的共享 protobuf 模型层。它发布用于通用信封、
 消息、会话同步载荷、元数据、通知、数据包以及事件总线信封的生成的 Rust 类型。
 
 本 crate 有意专注于通用的传输契约。gRPC 服务桩和 tonic 客户端位于
-`flare-grpc-proto`。
+`flare-im-core-protocol-grpc`。
 
-API 文档：[docs.rs/flare-proto](https://docs.rs/flare-proto)
+API 文档：[docs.rs/flare-im-core-protocol-grpc-types](https://docs.rs/flare-im-core-protocol-grpc-types)
 
 ## 安装
 
 ```toml
 [dependencies]
-flare-proto = "2.2"
+flare-im-core-protocol-grpc-types = "1.0"
 ```
 
 可选的 feature 标志为客户端与服务端集成预留：
 
 ```toml
-flare-proto = { version = "2.2", features = ["client"] }
-flare-proto = { version = "2.2", features = ["server"] }
+flare-im-core-protocol-grpc-types = { version = "1.0", features = ["client"] }
+flare-im-core-protocol-grpc-types = { version = "1.0", features = ["server"] }
 ```
 
 ## 包含内容
@@ -64,8 +64,8 @@ flare-proto = { version = "2.2", features = ["server"] }
 ## 快速开始
 
 ```rust
-use flare_proto::common::message_content::Content;
-use flare_proto::{
+use flare_im_core_protocol_grpc_types::common::message_content::Content;
+use flare_im_core_protocol_grpc_types::{
     Message,
     MessageContent,
     MessageContentExt,
@@ -108,8 +108,8 @@ let page = pagination_first(20);
 
 | Crate | 用途 |
 |-------|------|
-| `flare-proto` | 通用 protobuf 模型类型与辅助工具。 |
-| `flare-grpc-proto` | gRPC 服务定义与 tonic 生成的桩。 |
+| `flare-im-core-protocol-grpc-types` | 通用 protobuf 模型类型与辅助工具。 |
+| `flare-im-core-protocol-grpc` | gRPC 服务定义与 tonic 生成的桩。 |
 | `flare-im-server-runtime` | 服务端运行时、传输、消息、鉴权与遥测基础设施。 |
 
 ## 许可证
@@ -125,7 +125,7 @@ let page = pagination_first(20);
 | **五分钟跑起来** | [QUICKSTART](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.zh-CN.md) —— 起服务、手签 token、调通接口，**不需要自建用户体系** |
 | 接入自己的用户系统 | 实现 `TokenValidator`（`CoreJwtTokenValidator` 本地验签 / `HttpHookTokenValidator` 调你的接口） |
 | 加自己的业务规则 | `flare-im-core-hooks` 的 9 个扩展点：PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction / ConversationLifecycle / ConversationMember / GetConversationParticipants |
-| 做界面 | [`@flare-im/vue-ui`](https://www.npmjs.com/package/@flare-im/vue-ui) —— 107 个组件，四端一致的契约 |
+| 做界面 | [`@flare-im/design-vue`](https://www.npmjs.com/package/@flare-im/design-vue) —— 107 个组件，四端一致的契约 |
 | 报安全问题 | [SECURITY.md](.github/SECURITY.md)，**请勿开公开 issue** |
 
 ## 需要账号体系与 IM 业务能力时
@@ -142,7 +142,7 @@ let page = pagination_first(20);
 
 ## 插件平台协议
 
-通用 `flare-im-plugin-protocol` crate 位于 [flare-im-plugin-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-im-plugin-protocol)。Core、客户端 SDK 与插件宿主复用 Manifest、发布者签名、Registry、应用授权与生命周期契约，不依赖业务插件仓库或市场在线。
+通用 `flare-im-plugin-sdk-protocol` crate 位于 [flare-im-plugin-sdk-protocol](https://github.com/flare-im/flare-im-plugin-sdk/tree/dev/flare-im-plugin-protocol)。Core、客户端 SDK 与插件宿主复用 Manifest、发布者签名、Registry、应用授权与生命周期契约，不依赖业务插件仓库或市场在线。
 
 ## 兼容性
 

@@ -1,13 +1,13 @@
 //! Shared protobuf model types for Flare IM.
 //!
-//! `flare-proto` exposes the common wire contracts used by Flare services and
+//! `flare-im-core-protocol-grpc-types` exposes the common wire contracts used by Flare services and
 //! SDK infrastructure: messages, message content, conversations, sync payloads,
 //! metadata, notifications, push envelopes, event-bus envelopes, and data
 //! packets.
 //!
 //! The crate intentionally contains common model types only. gRPC service
 //! definitions and tonic-generated clients/servers are published separately by
-//! `flare-grpc-proto`.
+//! `flare-im-core-protocol-grpc`.
 //!
 //! # Main Modules
 //!

@@ -1,6 +1,6 @@
-use flare_proto::common::ack::Payload as AckPayload;
-use flare_proto::common::send_ack::Result as SendAckResult;
-use flare_proto::common::{
+use flare_im_core_protocol_grpc_types::common::ack::Payload as AckPayload;
+use flare_im_core_protocol_grpc_types::common::send_ack::Result as SendAckResult;
+use flare_im_core_protocol_grpc_types::common::{
     Ack, ErrorCode, ErrorDetail, ReadAck, SendAccepted, SendAck, SendAckDurability,
 };
 

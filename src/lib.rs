@@ -1,6 +1,6 @@
 //! Flare IM **gRPC 服务** proto 生成层（tonic client/server + 各服务消息类型）。
 //!
-//! 依赖 [`flare_proto`](flare_proto) 中的 `flare.common.v1` 等基础类型；业务 crate 按需依赖本 crate。
+//! 依赖 [`flare_im_core_protocol_grpc_types`](flare_im_core_protocol_grpc_types) 中的 `flare.common.v1` 等基础类型；业务 crate 按需依赖本 crate。
 
 // 本 crate 内容全部由 prost/tonic 从 .proto 生成，代码风格不由我们控制。
 // large_enum_variant 针对 oneof 生成枚举的变体大小差异 —— 这是 protobuf 固有形态，
@@ -151,8 +151,8 @@ pub mod control {
     pub use crate::flare::control::v1::*;
 }
 
-pub use flare_proto::PushTaskPayloadKind;
-pub use flare_proto::common::{
+pub use flare_im_core_protocol_grpc_types::PushTaskPayloadKind;
+pub use flare_im_core_protocol_grpc_types::common::{
     AppCardAction, AppCardContent, AudioContent, AudioInfo, AuditContext, CapabilityPacket,
     CardContent, ConflictResolution, ContentVisibility, ConversationDetailSync,
     ConversationDetailSyncRes, ConversationSummary as ConversationSummaryProto,
@@ -252,17 +252,19 @@ pub fn ensure_conversation_request(
 ) -> conversation::CreateConversationRequest {
     let participants = member_ids
         .into_iter()
-        .map(|user_id| flare_proto::common::ConversationParticipant {
-            user_id,
-            roles: vec![],
-            muted: false,
-            pinned: false,
-            attributes: std::collections::HashMap::new(),
-            joined_at: 0,
-            // 建群时的初始成员无历史下限：他们本来就在场，没有「入群前」可言。
-            visible_from_seq: 0,
-            mention_only: false,
-        })
+        .map(
+            |user_id| flare_im_core_protocol_grpc_types::common::ConversationParticipant {
+                user_id,
+                roles: vec![],
+                muted: false,
+                pinned: false,
+                attributes: std::collections::HashMap::new(),
+                joined_at: 0,
+                // 建群时的初始成员无历史下限：他们本来就在场，没有「入群前」可言。
+                visible_from_seq: 0,
+                mention_only: false,
+            },
+        )
         .collect();
     let mut attributes = std::collections::HashMap::new();
     attributes.insert("conversation_id".to_string(), conversation_id.to_string());
