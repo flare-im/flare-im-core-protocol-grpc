@@ -139,7 +139,8 @@ message RegisterRegistryDeploymentRequest {
   string deployment_id = 1;
   string plugin_id = 2;
   string plugin_version = 3;
-  string grpc_authority = 4;
+  // The runner pool that runs it: a runner of the pool claims it and reports where it serves.
+  string pool = 4;
 }
 
 message RegistryDeployments { repeated RegistryDeployment items = 1; }
@@ -150,10 +151,20 @@ message RegistryDeployment {
   string plugin_version = 3;
   string manifest_digest = 4;
   string artifact_digest = 5;
-  string grpc_authority = 6;
+  // Where Core reaches it, as its runner reported; unset until it serves.
+  optional string grpc_authority = 6;
   int64 healthy_until_ms = 7;
   optional string last_error = 8;
   int64 created_at = 9; // Unix milliseconds.
+  // Unset for a development deployment.
+  optional string pool = 10;
+  optional string runner = 11;
+  // running | stopped: what the platform wants.
+  string desired = 12;
+  // pending | fetching | provisioning | migrating | starting | running | draining | stopped | failed
+  string phase = 13;
+  optional string failure = 14;
+  optional int64 reported_at = 15; // Unix milliseconds.
 }
 
 message RegistryAppStatusRequest {}
@@ -219,6 +230,9 @@ message RegisterDevelopmentPluginRequest {
   string deployment_id = 3;
   string grpc_authority = 4;
   flare.gateway.v1.JsonValue configuration = 5;
+  // Base64 of the Ed25519 public key the local process signs resource calls with; the key id is
+  // the deployment id.
+  optional string runtime_public_key = 6;
 }
 
 message FlagDevelopmentAppRequest {
