@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let base_proto = flare_proto_include_dir(&manifest);
+    let base_proto = common_proto_dir()?;
     let grpc_proto = manifest.join("proto");
 
     let protos = vec![
@@ -64,7 +64,7 @@ fn generator() -> Result<tonic_prost_build::Builder, std::env::VarError> {
         )
         .extern_path(
             ".flare.common.v1",
-            "::flare_im_core_protocol_grpc_types::flare::common::v1",
+            "::flare_im_core_protocol::flare::common::v1",
         )
         // 为 HTTP 网关直连 proto message 提供 serde 序列化能力
         .type_attribute(
@@ -123,10 +123,10 @@ fn generator() -> Result<tonic_prost_build::Builder, std::env::VarError> {
     ))
 }
 
-fn flare_proto_include_dir(manifest: &Path) -> PathBuf {
-    std::env::var_os("DEP_FLARE_PROTO_PROTO_PATH")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| manifest.join("crates/flare-proto/generated/proto"))
+/// `flare.common.v1` comes from the `flare-im-core-protocol` build dependency, which exports its
+/// `proto/` directory through its `links` metadata.
+fn common_proto_dir() -> Result<PathBuf, std::env::VarError> {
+    std::env::var("DEP_FLARE_IM_CORE_PROTOCOL_PROTO_PATH").map(PathBuf::from)
 }
 
 fn proto_include_dirs(base_proto: &Path, grpc_proto: &Path) -> Vec<String> {

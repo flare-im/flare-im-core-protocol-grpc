@@ -7,6 +7,10 @@
 
 ### 破坏性变更
 
+- 共享消息改由 `flare-im-core-protocol` 提供，它在 `flare-im-core-protocol` 仓里直接编译 `proto/`。本仓不再包含
+  `flare-im-core-protocol-grpc-types` 和 `flare-im-core-protocol-grpc-access`，也不再保留 `generated/proto` 快照与同步脚本。
+  `flare_im_core_protocol_grpc_types::` 改为 `flare_im_core_protocol::`，`flare_im_core_protocol_grpc_access::` 改为
+  `flare_im_core_protocol::access::`（开 `access` feature）。
 - gRPC service 统一以 `Service` 结尾，wire 上的全限定方法名随之改变，客户端与服务端须同时升级：
   `flare.access_gateway.v1.AccessGateway` → `AccessGatewayService`；
   `flare.capability.v1.HookPlugin` / `ExtensionPlugin` / `PluginHostBridge` / `PluginResourceBackend` /

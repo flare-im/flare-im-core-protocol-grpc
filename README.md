@@ -37,9 +37,8 @@ library to obtain each service's client / server types and message definitions.
 
 | Component | Description |
 |------|------|
-| **`flare-im-core-protocol-grpc-types`** | Domain models and common types (such as `flare.common.v1`, the `Message` body, etc.) |
-| **`flare-im-core-protocol-grpc-access`** | Signed access, recovery, release and trust documents, plus schema validation and verification |
-| **This crate** | The `.proto` files and compiled artifacts for each gRPC service; references the common packages in `flare_im_core_protocol_grpc_types` via `extern_path` to avoid duplicate generation |
+| **[`flare-im-core-protocol`](https://github.com/flare-im/flare-im-core-protocol)** | Shared `flare.common.v1` messages (such as the `Message` body) and, with the `access` feature, signed access and trust documents |
+| **This crate** | The `.proto` files and compiled artifacts for each gRPC service; references the common packages in `flare_im_core_protocol` via `extern_path` to avoid duplicate generation |
 
 ## Directory structure
 
@@ -67,16 +66,16 @@ The files currently compiled by `build.rs` (order matters for dependency resolut
 - `storage_service.proto`
 - `sync_service.proto`
 
-The `import` statements for base types use the pinned **`crates/flare-proto/generated/proto`** snapshot;
-at compile time the include path is "base directory first, then this directory",
+The `import` statements for base types resolve against the `proto/` directory that `flare-im-core-protocol`
+exports as `DEP_FLARE_IM_CORE_PROTOCOL_PROTO_PATH`; at compile time the include path is "base directory first, then this directory",
 to reduce ambiguity over identically named imports.
 
 ## Dependencies
 
 - **Rust**: see `rust-version` in the root `Cargo.toml` (currently **1.94+**, Edition **2024**).
-- **crates**: `flare-im-core-protocol-grpc-types`, `prost`, `tonic`, `serde`, and others — see `Cargo.toml` for details.
+- **crates**: `flare-im-core-protocol`, `prost`, `tonic`, `serde`, and others — see `Cargo.toml` for details.
 
-> The path to `flare-im-core-protocol-grpc-types` is authoritatively defined in **`Cargo.toml`**; it may use a relative path anchor under different workspace layouts.
+> During development `flare-im-core-protocol` is a path dependency on the sibling `../flare-im-core-protocol` checkout.
 
 ## Build
 
@@ -84,13 +83,11 @@ to reduce ambiguity over identically named imports.
 cargo build -p flare-im-core-protocol-grpc
 ```
 
-After modifying any `proto/*.proto` or the pinned snapshot under `crates/flare-proto/generated/proto`, rebuilding will trigger `build.rs` to regenerate the code.
+After modifying any `proto/*.proto` here or in `flare-im-core-protocol`, rebuilding will trigger `build.rs` to regenerate the code.
 
 ## Packaging
 
-`cargo package --workspace` verifies both crates together with Cargo's local package registry.
-Publish `flare-im-core-protocol-grpc-types` 2.2.0 before `flare-im-core-protocol-grpc` 2.3.0. The gRPC crate uses the common
-notification types first shipped in 2.2.0.
+Publish `flare-im-core-protocol` first: `cargo package` verifies this crate against the published version of it.
 
 ## Usage
 
@@ -106,7 +103,7 @@ Reference modules as needed, for example:
 ```rust
 use flare_im_core_protocol_grpc::message;      // flare.message.v1 service types
 use flare_im_core_protocol_grpc::conversation; // Conversation service (some symbols available in non-wasm builds)
-use flare_im_core_protocol_grpc::Message;      // The common message type re-exported from flare_im_core_protocol_grpc_types
+use flare_im_core_protocol_grpc::Message;      // The common message type re-exported from flare_im_core_protocol
 ```
 
 The exact paths are authoritatively defined by the `pub mod` and `pub use` in `src/lib.rs`.
@@ -114,7 +111,7 @@ The exact paths are authoritatively defined by the `pub mod` and `pub use` in `s
 ## Generation options
 
 - **Client / Server**: both enabled in `build.rs` (`build_client(true)`, `build_server(true)`).
-- **Well-known types**: `compile_well_known_types(false)`, aligned with the `flare-im-core-protocol-grpc-types` strategy.
+- **Well-known types**: `compile_well_known_types(false)`, aligned with the `flare-im-core-protocol` strategy.
 - **Serde**: some `flare.media.v1` requests/responses have `Serialize` / `Deserialize` attached in `build.rs`, to facilitate scenarios such as HTTP gateways.
 
 ## License
@@ -153,4 +150,4 @@ Inquiries: `flare1522@163.com`
 
 Land wire-level changes in [flare-im-core-protocol](https://github.com/flare-im/flare-im-core-protocol) first. Then regenerate gRPC bindings and verify the affected server and SDK callers.
 
-The independent [`flare-im-core-protocol-grpc-types`](crates/flare-proto) crate publishes the shared Rust model types. Its `proto-source-revision` pins a snapshot from `flare-im-core-protocol`. Run `python3 scripts/sync-common-proto.py --revision <commit>` to refresh it after a schema change. CI compares the packaged snapshot to the pinned commit.
+The shared Rust model types are the `flare-im-core-protocol` crate, built in that repository from the same `proto/` files.
