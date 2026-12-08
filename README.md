@@ -130,7 +130,7 @@ Licensed under the [Apache License 2.0](LICENSE).
 | **Get it running in five minutes** | [QUICKSTART](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.md) — start the services, hand-sign a token, and call the APIs, **without building your own user system** |
 | Integrate your own user system | Implement `TokenValidator` (`CoreJwtTokenValidator` for local signature verification / `HttpHookTokenValidator` to call your own endpoint) |
 | Add your own business rules | The 9 extension points of `flare-im-core-hooks`: PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction / ConversationLifecycle / ConversationMember / GetConversationParticipants |
-| Build a UI | [`@flare-im/design-vue`](https://www.npmjs.com/package/@flare-im/design-vue) — 107 components, with a contract consistent across four platforms |
+| Build a UI | [`@flareim/design-vue`](https://www.npmjs.com/package/@flareim/design-vue) — 107 components, with a contract consistent across four platforms |
 | Report a security issue | [SECURITY.md](.github/SECURITY.md), **please do not open a public issue** |
 
 ## When you need an account system and IM business features
