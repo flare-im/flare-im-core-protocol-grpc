@@ -42,6 +42,9 @@ pub struct RecoveryManifest {
     /// 引导源（https 镜像基址）。客户端随后从这里换回完整清单。
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sources: Vec<String>,
+    /// 按标准布局展开的接入点上的路由（namespace → 路径），写法同接入清单的 `services.routes`。
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub routes: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -57,7 +60,7 @@ pub struct RecoveryAccessPoint {
 }
 
 /// Edge 的标准入口布局（`flare-im-deploy` 的路由）。
-fn standard_services() -> Services {
+fn standard_services(routes: &BTreeMap<String, String>) -> Services {
     let path = |path: &str| {
         Some(PathService {
             path: path.to_owned(),
@@ -70,9 +73,19 @@ fn standard_services() -> Services {
             host: None,
         }),
         core_api: path("/api"),
-        im_api: path("/im-api"),
         media: path("/flare-media"),
         ping: path("/.well-known/flare/ping"),
+        routes: routes
+            .iter()
+            .map(|(namespace, route)| {
+                (
+                    namespace.clone(),
+                    PathService {
+                        path: route.clone(),
+                    },
+                )
+            })
+            .collect(),
     }
 }
 
@@ -128,7 +141,10 @@ impl RecoveryManifest {
                             priority: 0,
                             status: ApStatus::Active,
                             tags: Vec::new(),
-                            services: ap.services.clone().unwrap_or_else(standard_services),
+                            services: ap
+                                .services
+                                .clone()
+                                .unwrap_or_else(|| standard_services(&self.routes)),
                         })
                         .collect(),
                 }],
@@ -173,6 +189,7 @@ mod tests {
                 services: None,
             }],
             sources: vec!["https://cfg-c.example.org/flare/v1/b7f3c9a1e2d4b6a8/".into()],
+            routes: BTreeMap::from([("ext.orders".into(), "/orders-api".into())]),
         }
     }
 
@@ -185,6 +202,7 @@ mod tests {
         let services = &cell.access_points[0].services;
         assert_eq!(services.path(ServiceKind::ImWs), Some("/ws"));
         assert_eq!(services.im_quic.as_ref().unwrap().port, 443);
+        assert_eq!(services.routes["ext.orders"].path, "/orders-api");
         assert_eq!(manifest.refresh_interval_sec(), MIN_REFRESH_INTERVAL_SEC);
         let kinds: Vec<_> = manifest
             .bootstrap

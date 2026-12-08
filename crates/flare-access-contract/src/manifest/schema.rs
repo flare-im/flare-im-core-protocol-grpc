@@ -23,6 +23,8 @@ pub const MAX_ACCESS_POINTS: usize = 256;
 pub const MAX_TAGS_PER_AP: usize = 16;
 pub const MAX_IP_HINTS_PER_AP: usize = 8;
 pub const MAX_SPKI_PINS_PER_AP: usize = 8;
+/// Route namespaces one access point may name.
+pub const MAX_ROUTES_PER_AP: usize = 16;
 pub const MAX_BOOTSTRAP_SOURCES: usize = 16;
 
 /// 同渠道发布清单保留的版本数：最新灰度版、当前全量版、上一个全量版。

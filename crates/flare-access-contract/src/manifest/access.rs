@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use super::policy::ClientPolicy;
 use super::schema::{
     ACCESS_SCHEMA, MAX_ACCESS_POINTS, MAX_BOOTSTRAP_SOURCES, MAX_CELLS_PER_REGION,
-    MAX_IP_HINTS_PER_AP, MAX_REGIONS, MAX_SPKI_PINS_PER_AP, MAX_TAGS_PER_AP,
+    MAX_IP_HINTS_PER_AP, MAX_REGIONS, MAX_ROUTES_PER_AP, MAX_SPKI_PINS_PER_AP, MAX_TAGS_PER_AP,
 };
 use crate::parsed_url::ParsedUrl;
 use crate::time::parse_rfc3339_ms;
@@ -109,11 +109,14 @@ pub struct Services {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub core_api: Option<PathService>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub im_api: Option<PathService>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub media: Option<PathService>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ping: Option<PathService>,
+    /// HTTP bases by route namespace (`ext.acme`, a business pack's own namespace): the client
+    /// fills Core's per-namespace service table from these, so those requests follow the access
+    /// point like Core's own services do.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub routes: BTreeMap<String, PathService>,
 }
 
 impl Services {
@@ -121,7 +124,6 @@ impl Services {
         let entry = match kind {
             ServiceKind::ImWs => &self.im_ws,
             ServiceKind::CoreApi => &self.core_api,
-            ServiceKind::ImApi => &self.im_api,
             ServiceKind::Media => &self.media,
             ServiceKind::Ping => &self.ping,
             ServiceKind::ImQuic => return None,
@@ -458,6 +460,26 @@ fn validate_access_point(ap: &AccessPoint, field: &str) -> Result<(), ManifestEr
             ));
         }
     }
+    if services.routes.len() > MAX_ROUTES_PER_AP {
+        return Err(invalid(
+            format!("{field}.services.routes"),
+            "too many routes",
+        ));
+    }
+    for (namespace, service) in &services.routes {
+        if !is_valid_route_namespace(namespace) {
+            return Err(invalid(
+                format!("{field}.services.routes.{namespace}"),
+                "namespace must be dot-separated lowercase segments that start with a letter",
+            ));
+        }
+        if !is_valid_path(&service.path) {
+            return Err(invalid(
+                format!("{field}.services.routes.{namespace}"),
+                "path must start with '/' and contain no whitespace, '?' or '#'",
+            ));
+        }
+    }
     if let Some(host) = services
         .im_quic
         .as_ref()
@@ -575,6 +597,19 @@ pub(super) fn is_valid_public_host(host: &str) -> bool {
     labels >= 2
 }
 
+/// A route namespace, the same rule as Core's route ids: at most 64 bytes of dot-separated
+/// segments, each a lowercase letter followed by lowercase letters, digits, `_` or `-`.
+pub fn is_valid_route_namespace(namespace: &str) -> bool {
+    !namespace.is_empty()
+        && namespace.len() <= 64
+        && namespace.split('.').all(|segment| {
+            segment.starts_with(|c: char| c.is_ascii_lowercase())
+                && segment
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+        })
+}
+
 pub(super) fn is_valid_path(path: &str) -> bool {
     path.starts_with('/')
         && path.len() <= 256
@@ -651,6 +686,20 @@ pub(crate) mod tests {
                 Box::new(|v: &mut serde_json::Value| {
                     v["regions"][0]["cells"][0]["accessPoints"][0]["services"]["imWs"]["path"] =
                         "ws".into()
+                }),
+            ),
+            (
+                "upper-case route namespace",
+                Box::new(|v: &mut serde_json::Value| {
+                    v["regions"][0]["cells"][0]["accessPoints"][0]["services"]["routes"] =
+                        serde_json::json!({ "Ext.Orders": { "path": "/orders-api" } })
+                }),
+            ),
+            (
+                "bad route path",
+                Box::new(|v: &mut serde_json::Value| {
+                    v["regions"][0]["cells"][0]["accessPoints"][0]["services"]["routes"] =
+                        serde_json::json!({ "ext.orders": { "path": "orders-api" } })
                 }),
             ),
             (

@@ -10,7 +10,7 @@ pub mod schema;
 pub use access::{
     AccessManifest, AccessPoint, BootstrapSection, BootstrapSource, Cell, ManifestError,
     ManifestTimes, PathService, Placement, PortService, Region, ReleaseSection, Services,
-    is_valid_bootstrap_id, is_valid_id,
+    is_valid_bootstrap_id, is_valid_id, is_valid_route_namespace,
 };
 pub use links::LinksSection;
 pub use policy::{

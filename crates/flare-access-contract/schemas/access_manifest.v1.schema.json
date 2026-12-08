@@ -329,15 +329,12 @@
             }
           ]
         },
-        "imApi": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/PathService"
-            },
-            {
-              "type": "null"
-            }
-          ]
+        "routes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/PathService"
+          },
+          "description": "HTTP bases by route namespace (`ext.acme`, a business pack's own namespace): the client\nfills Core's per-namespace service table from these, so those requests follow the access\npoint like Core's own services do.",
+          "type": "object"
         }
       },
       "type": "object"

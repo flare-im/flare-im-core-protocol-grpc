@@ -74,30 +74,27 @@ pub enum ServiceKind {
     ImWs,
     ImQuic,
     CoreApi,
-    ImApi,
     Media,
     Ping,
 }
 
 impl ServiceKind {
-    pub const ALL: [ServiceKind; 6] = [
+    pub const ALL: [ServiceKind; 5] = [
         ServiceKind::ImWs,
         ServiceKind::ImQuic,
         ServiceKind::CoreApi,
-        ServiceKind::ImApi,
         ServiceKind::Media,
         ServiceKind::Ping,
     ];
-    pub const COUNT: usize = 6;
+    pub const COUNT: usize = 5;
 
     pub fn index(self) -> usize {
         match self {
             ServiceKind::ImWs => 0,
             ServiceKind::ImQuic => 1,
             ServiceKind::CoreApi => 2,
-            ServiceKind::ImApi => 3,
-            ServiceKind::Media => 4,
-            ServiceKind::Ping => 5,
+            ServiceKind::Media => 3,
+            ServiceKind::Ping => 4,
         }
     }
 
@@ -106,7 +103,6 @@ impl ServiceKind {
             ServiceKind::ImWs => "imWs",
             ServiceKind::ImQuic => "imQuic",
             ServiceKind::CoreApi => "coreApi",
-            ServiceKind::ImApi => "imApi",
             ServiceKind::Media => "media",
             ServiceKind::Ping => "ping",
         }
@@ -120,7 +116,6 @@ impl ServiceKind {
 pub enum ServiceClass {
     Im,
     CoreApi,
-    ImApi,
     Media,
 }
 
@@ -130,7 +125,6 @@ impl ServiceClass {
         match self {
             ServiceClass::Im => None,
             ServiceClass::CoreApi => Some(ServiceKind::CoreApi),
-            ServiceClass::ImApi => Some(ServiceKind::ImApi),
             ServiceClass::Media => Some(ServiceKind::Media),
         }
     }

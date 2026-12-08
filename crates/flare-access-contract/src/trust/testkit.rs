@@ -111,9 +111,9 @@ pub fn sample_manifest_json() -> serde_json::Value {
                         "imWs": { "path": "/ws" },
                         "imQuic": { "port": 443 },
                         "coreApi": { "path": "/api" },
-                        "imApi": { "path": "/im-api" },
                         "media": { "path": "/flare-media" },
-                        "ping": { "path": "/.well-known/flare/ping" }
+                        "ping": { "path": "/.well-known/flare/ping" },
+                        "routes": { "ext.orders": { "path": "/orders-api" } }
                     }
                 }]
             }]
