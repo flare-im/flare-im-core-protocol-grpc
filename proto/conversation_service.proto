@@ -106,10 +106,17 @@ message CheckRosterVisibilityResponse {
   // Channels confirmed to have no external owner in this app. Core may use
   // its own roster only for conversations that are not explicitly external.
   repeated string unmanaged_channel_ids = 2;
+  // Explicit viewer grant for the unread column of other senders' messages.
+  // Valid only alongside full_roster_channel_ids and never for unmanaged
+  // channels. Omission denies this additional disclosure.
+  repeated string unread_roster_channel_ids = 3;
+  // A narrower grant for the viewer's own message receipts when the
+  // complete roster is hidden. It never grants access to other messages.
+  repeated string sender_receipt_channel_ids = 4;
 }
 
 /// MessageReadReceiptService：群聊消息的已读回执读（只读，与 ConversationReadService 同一身份边界）。
-/// 发送者查看自己消息的「N 人未读 / 全部已读」与已读名单。
+/// 发送者查看自己消息的摘要与名单。外部名册策略可授权查看其他消息的未读名单。
 service MessageReadReceiptService {
   // 群聊里调用者自己发送的一批消息的已读摘要
   rpc GetMessageReadSummaries(GetMessageReadSummariesRequest) returns (GetMessageReadSummariesResponse) {
@@ -120,7 +127,9 @@ service MessageReadReceiptService {
       budget: "queries" timeout_ms: 5000 max_body_bytes: 8192
     };
   }
-  // 群聊里调用者自己发送的一条消息的已读或未读成员（分页）
+  // Re-check membership, message visibility and roster policy on every page.
+  // Both columns for the sender, unread only with an explicit external grant.
+  // Invisible and unauthorized messages are indistinguishable (NOT_FOUND).
   rpc ListMessageReaders(ListMessageReadersRequest) returns (ListMessageReadersResponse) {
     option (flare.gateway.v1.route) = {
       audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
@@ -276,9 +285,9 @@ message ListConversationParticipantsResponse {
 // --- 群聊消息已读回执（发送者查看「N 人未读 / 全部已读」与已读名单）---
 //
 // 读者的已读位置是成员的已读水位（已读回执推进的 last_read_seq）：水位不低于消息 seq 即已读。
-// 只回答群聊里调用者本人发送的消息；成员数超过服务端上限（500）的群 available=false，客户端
-// 不显示。成员指未退出的参与者，隐藏了会话（从列表删除）的也算。调用者须是会话成员，否则与
-// 会话不存在一样回 NOT_FOUND。
+// 批量摘要仅限本人发送，超过 500 人时不提供批量摘要。逐页名单允许发送者查询两栏，
+// 额外显式授权仅允许查询他人消息的未读栏。成员指未退出的参与者，隐藏会话的也算。
+// 无权、不可见、已撤回、已删除与消息不存在同样返回 NOT_FOUND。
 // 单聊不走这里：会话摘要的 attributes["peer_read_seq"] 即对方已读位置。
 
 /// 一批消息的已读摘要请求。
@@ -316,7 +325,7 @@ message ListMessageReadersRequest {
   string conversation_id = 1;
   string server_msg_id = 2;
   MessageReaderState state = 3;
-  string cursor = 4;  // 不透明游标；首页为空
+  string cursor = 4;  // Opaque keyset bound to app, viewer, conversation, message and state. Empty on first page.
   int32 limit = 5;    // 0 = 50，最大 200
 }
 
@@ -324,7 +333,7 @@ message ListMessageReadersRequest {
 message ListMessageReadersResponse {
   string conversation_id = 1;
   string server_msg_id = 2;
-  // false：不是群聊，或成员数超过上限；此时 user_ids 为空、summary 不设
+  // false：不是群聊；此时 user_ids 为空、summary 不设。详情按页读取，不受批量摘要人数上限影响。
   bool available = 3;
   MessageReadSummary summary = 4;  // 两栏的计数
   repeated string user_ids = 5;

@@ -21,6 +21,9 @@ import "message.proto";
 service MediaService {
   rpc ValidateApplicationMedia(ValidateApplicationMediaRequest) returns (ValidateApplicationMediaResponse);
   rpc ResolveApplicationAvatarMedia(ResolveApplicationAvatarMediaRequest) returns (GetFileUrlResponse);
+  // Internal only. Named Service actors validate a private, sealed User image
+  // in the signed application, optionally issuing a 60-second GET URL.
+  rpc ResolveUserImage(ResolveUserImageRequest) returns (GetFileUrlResponse);
   rpc UploadFile(stream UploadFileRequest) returns (UploadFileResponse);  // 流式上传
   rpc InitiateMultipartUpload(InitiateMultipartUploadRequest) returns (InitiateMultipartUploadResponse);  // 初始化分片
   rpc UploadMultipartChunk(UploadMultipartChunkRequest) returns (UploadMultipartChunkResponse);  // 上传分片
@@ -239,6 +242,12 @@ message ValidateApplicationMediaResponse {
 message ResolveApplicationAvatarMediaRequest {
   string file_id = 1;
   int32 expires_in = 2;
+}
+
+message ResolveUserImageRequest {
+  string user_id = 1;
+  string file_id = 2;
+  bool validate_only = 3;
 }
 
 // 文件信息
