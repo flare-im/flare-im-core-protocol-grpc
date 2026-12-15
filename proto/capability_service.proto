@@ -429,6 +429,8 @@ message HookMessageDraft {
   string parent_message_id = 8;  // 线程 / 回复根消息，无则空
   bool is_silent = 9;  // 静默消息（少通知/不推送等语义由宿主解释）
   HookExtensionBag extension_bag = 10;  // 业务自定义区；可回写由宿主持久化策略决定
+  // 仅允许在当前检查中处理正文，不得持久化原文或摘录。由宿主按保留策略设置。
+  bool transient_content = 11;
 }
 
 // 发前 Hook 请求

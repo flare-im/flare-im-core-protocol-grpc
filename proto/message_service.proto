@@ -64,6 +64,15 @@ service MessageServiceAccountService {
 }
 
 service MessageUserActionService {
+  // 按应用、消息、接收者原子核销。重复请求只返回已过期状态，响应丢失不重发正文。
+  rpc ConsumeMessage(ConsumeMessageRequest) returns (ConsumeMessageResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/messages/consume" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "message_commands" timeout_ms: 5000 max_body_bytes: 4096
+    };
+  }
   rpc Recall(RecallUserMessageRequest) returns (RecallMessageResponse) {
     option (flare.gateway.v1.route) = {
       audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
@@ -83,6 +92,18 @@ service MessageUserEventService {
       budget: "message_commands" timeout_ms: 5000 max_body_bytes: 131072
     };
   }
+}
+
+message ConsumeMessageRequest {
+  string conversation_id = 1;
+  string message_id = 2;  // 服务端消息 ID
+}
+
+message ConsumeMessageResponse {
+  // 仅首次核销成功返回。UTF-8 文本或图片原始字节，禁止记录、缓存和重放。
+  bytes content = 1;
+  flare.common.v1.MessageRetentionState state = 2;  // 查看期限与首次核销时间均为 Unix 毫秒
+  int64 server_time_ms = 3;
 }
 
 message RecallUserMessageRequest {
@@ -176,7 +197,7 @@ service MessageActionService {
 // 发送消息请求
 message SendMessageRequest {
   string conversation_id = 1;  // 会话 ID，格式 {conversation_type}:{id}
-  flare.common.v1.Message message = 2;  // 消息内容，单条最大 64KB
+  flare.common.v1.Message message = 2;  // 消息内容，大小按入口和内容类型校验
   bool sync = 3;  // 必须为 false：不提供落库后才应答的同步发送，true 以 INVALID_ARGUMENT 拒绝（批量里该条进 failures）；可靠性边界见响应 durability
   string svid = 4;  // 业务系统标识（与 RouterUpstream.RouteMessageRequest.svid 对齐），可空表示默认
 }
