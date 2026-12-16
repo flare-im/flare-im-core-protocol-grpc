@@ -42,6 +42,11 @@
   `identity_sessions`(9，一个用户在点名身份会话下登记的绑定)。绑定登记时 Push Proxy 从已验证的用户上下文记下身份会话 ID，
   客户端请求不变。调用方与 Push Proxy 须同时升级。
 
+### 新增
+
+- `capability_service.proto`：`HookMessageDraft.offline_push_info`(12)，宿主把消息的离线推送展示交给 PreSend Hook；
+  放行时返回的值写回消息，缺省保持原值。构造 `HookMessageDraft` 字面量的代码需要补上该字段或用 `..Default::default()`。
+
 ## 2.3.0 — 未发布
 
 ### 新增

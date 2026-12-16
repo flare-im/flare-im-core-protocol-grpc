@@ -5,6 +5,7 @@ package flare.capability.v1;
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/any.proto";
 import "metadata.proto";
+import "message.proto";
 import "gateway_options.proto";
 import "capability_admin_views.proto";
 
@@ -431,6 +432,9 @@ message HookMessageDraft {
   HookExtensionBag extension_bag = 10;  // 业务自定义区；可回写由宿主持久化策略决定
   // 仅允许在当前检查中处理正文，不得持久化原文或摘录。由宿主按保留策略设置。
   bool transient_content = 11;
+  // 消息的离线推送展示（标题、正文、跳转参数等），宿主从消息填入；放行时返回的值写回消息，
+  // 不返回（缺省）则保持原值，Hook 不能借此清空它。
+  flare.common.v1.OfflinePushInfo offline_push_info = 12;
 }
 
 // 发前 Hook 请求
