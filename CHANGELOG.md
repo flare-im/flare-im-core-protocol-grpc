@@ -46,6 +46,9 @@
 
 - `capability_service.proto`：`HookMessageDraft.offline_push_info`(12)，宿主把消息的离线推送展示交给 PreSend Hook；
   放行时返回的值写回消息，缺省保持原值。构造 `HookMessageDraft` 字面量的代码需要补上该字段或用 `..Default::default()`。
+- `message_service.proto`：`SendNotificationRequest.offline_push_info`(5)，原样写进每个收件人那条收件箱消息的
+  `Message.offline_push_info`；其中 `payload` 是点击目标 route，设备点击时原样拿回。构造 `SendNotificationRequest`
+  字面量的代码需要补上该字段或用 `..Default::default()`。
 
 ## 2.3.0 — 未发布
 

@@ -241,6 +241,9 @@ message SendNotificationRequest {
   // Retry key: the same key re-sent to the same inbox folds into the first message. Empty: a new
   // notice on every call.
   string idempotency_key = 4;
+  // Push text and tap target for every recipient's inbox message, copied into its
+  // Message.offline_push_info. `payload` is the opaque route the device gets back on tap.
+  flare.common.v1.OfflinePushInfo offline_push_info = 5;
 }
 
 message SendNotificationResponse {
