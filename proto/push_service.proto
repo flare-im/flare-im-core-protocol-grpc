@@ -25,7 +25,8 @@ service PushService {
   // 设备交接：一台设备的新消息提示从链路转交给推送通道。只接受内部工作负载（接入网关、Online 清扫器）
   // 的已验证身份；proxy 校验后发布到 flare.im.push.handoff，由 push-server 补提示。
   rpc ReportDeviceHandoff(ReportDeviceHandoffRequest) returns (ReportDeviceHandoffResponse);
-  // 服务端吊销推送绑定：设备被踢下线、身份会话被吊销时由 Online 调用，之后这台设备不再收到任何推送。
+  // 服务端吊销推送绑定：设备、用户或应用被踢下线，身份会话被吊销时由 Online 调用，之后范围内的设备
+  // 不再收到任何推送。
   // 只接受内部工作负载的已验证身份。与客户端凭吊销令牌自行吊销的 RevokeDevicePushBinding 相互独立，
   // 两者可以重复执行。
   rpc RevokeDeviceBindings(RevokeDeviceBindingsRequest) returns (RevokeDeviceBindingsResponse);
@@ -242,16 +243,42 @@ message ReportDeviceHandoffResponse {
   bool accepted = 1;
 }
 
+// 吊销跟身份走：踢设备吊销那台设备；踢用户、踢应用、吊销身份会话，吊销该范围内的全部绑定，
+// 含已托管、没有在线会话的设备。绑定登记时，Push Proxy 从已验证的用户上下文记下身份会话 ID，客户端不传。
 message RevokeDeviceBindingsRequest {
+  // 一个用户的一台设备。
+  message Device {
+    string user_id = 1;
+    string device_id = 2;
+  }
+  // 一个用户在本应用下的全部设备。
+  message User {
+    string user_id = 1;
+  }
+  // 本应用的全部用户、全部设备。
+  message App {}
+  // 一个用户在这些身份会话下登记的绑定，与登记时间无关；登记时没有身份会话 ID 的绑定
+  // 对不上属于哪个会话，按 registered_before 算。session_ids 是 1..=100 个 UUID。
+  message IdentitySessions {
+    string user_id = 1;
+    repeated string session_ids = 2;
+  }
+
   string app_id = 1;
-  string user_id = 2;
-  // 目标设备；空表示该用户在本应用下的全部设备。
-  string device_id = 3;
+  reserved 2, 3;
+  reserved "user_id", "device_id";
   // 诊断用的原因，小写蛇形：kicked、identity_revoked、app_kicked、device_replaced。
   string reason = 4;
   // 只吊销登记时间不晚于它的绑定（Unix 毫秒），取触发吊销的那个事件的时间。
   // 吊销是异步送达的：设备可能在这之前已经重新登录并登记了新绑定，新绑定不能被迟到的吊销清掉。必填，须大于 0。
   int64 registered_before = 5;
+  // 吊销的范围，必填。
+  oneof scope {
+    Device device = 6;
+    User user = 7;
+    App app = 8;
+    IdentitySessions identity_sessions = 9;
+  }
 }
 message RevokeDeviceBindingsResponse {
   // 实际吊销的绑定数；没有绑定时为 0，不算失败。

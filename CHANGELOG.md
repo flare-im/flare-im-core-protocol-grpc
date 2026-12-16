@@ -37,6 +37,10 @@
   - `flare.media.v1`：`FileInfo.tenant` → `app`；其余 `tenant_id` → `app_id`（media、push、storage）。
 - 后台组织改称租户：`AppProjectionUpsert.organization_id`(7) 与 `PluginAppState.organization_id`(11) →
   `tenant_id`；`RoleGrant.scope_type` 的 `"org"` → `"tenant"`。
+- `push_service.proto`：`RevokeDeviceBindingsRequest` 的 `user_id`(2) 与 `device_id`(3，空表示全部设备)保留不用，
+  改为必填的 `oneof scope`：`device`(6，一个用户的一台设备)、`user`(7，一个用户的全部设备)、`app`(8，本应用的全部绑定)、
+  `identity_sessions`(9，一个用户在点名身份会话下登记的绑定)。绑定登记时 Push Proxy 从已验证的用户上下文记下身份会话 ID，
+  客户端请求不变。调用方与 Push Proxy 须同时升级。
 
 ## 2.3.0 — 未发布
 
