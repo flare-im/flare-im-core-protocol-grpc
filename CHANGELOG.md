@@ -49,6 +49,9 @@
 - `message_service.proto`：`SendNotificationRequest.offline_push_info`(5)，原样写进每个收件人那条收件箱消息的
   `Message.offline_push_info`；其中 `payload` 是点击目标 route，设备点击时原样拿回。构造 `SendNotificationRequest`
   字面量的代码需要补上该字段或用 `..Default::default()`。
+- `push_service.proto`：`RegisterDevicePushTokenResponse.deliverable`(3) 与 `InspectDevicePushBindingResponse.deliverable`(4)，
+  proto3 `optional bool`：签名上下文里的应用对请求的推送通道已启用且已发布。Push Proxy 只在用户路由上填；
+  不带表示旧服务端，客户端按可投递处理。构造这两个响应字面量的代码需要补上该字段或用 `..Default::default()`。
 
 ## 2.3.0 — 未发布
 

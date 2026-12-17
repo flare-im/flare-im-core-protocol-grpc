@@ -215,6 +215,8 @@ message RegisterDevicePushTokenRequest {
 message RegisterDevicePushTokenResponse {
   bool success = 1;
   string binding_id = 2;
+  // 签名上下文里的应用对这个通道已启用且已发布。只在用户路由上填；不带（旧服务端）时客户端按可投递处理。
+  optional bool deliverable = 3;
 }
 
 message InspectDevicePushBindingRequest {
@@ -228,6 +230,8 @@ message InspectDevicePushBindingResponse {
   string current_binding_id = 2;
   // absent, active, revoked or notCurrent; never another user's identity/token.
   string state = 3;
+  // 同 RegisterDevicePushTokenResponse.deliverable。
+  optional bool deliverable = 4;
 }
 message RevokeDevicePushBindingRequest {
   string revocation_token = 1;
