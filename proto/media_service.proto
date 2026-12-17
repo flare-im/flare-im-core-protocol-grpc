@@ -4,6 +4,7 @@ package flare.media.v1;
 
 import "google/protobuf/timestamp.proto";
 import "google/api/httpbody.proto";
+import "google/rpc/status.proto";
 import "gateway_options.proto";
 import "metadata.proto";
 import "message.proto";
@@ -117,6 +118,16 @@ service MediaUserService {
     option (flare.gateway.v1.route) = {
       audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
       http: { post: "/api/v1/medias/file-url" body: "*" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "media_queries" timeout_ms: 5000 max_body_bytes: 262144
+    };
+  }
+  // Read-only, authenticated application User. Each message reference is authorized as
+  // GetFileUrl; one failed item never prevents other items from resolving.
+  rpc ResolveSdkMediaAttachments(ResolveSdkMediaAttachmentsRequest) returns (ResolveSdkMediaAttachmentsResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/attachments/resolve" body: "*" }
       kind: KIND_QUERY response: RESPONSE_API_JSON
       budget: "media_queries" timeout_ms: 5000 max_body_bytes: 262144
     };
@@ -723,54 +734,31 @@ message GenerateUploadUrlResponse {
 
 // 描述桶响应
 
-// ----------------------------------------------------------------------------
-// SDK 文件媒体消息辅助模型（用于消息内容渲染与二次上传编排）
-// ----------------------------------------------------------------------------
-
-// 媒体尺寸信息
-message MediaDimensions {
-  int32 width = 1;
-  int32 height = 2;
-}
-
-// SDK 媒体消息类型（用于客户端快速分派渲染组件）
-enum SdkMediaKind {
-  SDK_MEDIA_KIND_UNSPECIFIED = 0;
-  SDK_MEDIA_KIND_IMAGE = 1;
-  SDK_MEDIA_KIND_VIDEO = 2;
-  SDK_MEDIA_KIND_AUDIO = 3;
-  SDK_MEDIA_KIND_FILE = 4;
-}
-
-// SDK 侧可直接消费的媒体消息素材
-message SdkMediaAttachment {
-  string file_id = 1;  // 文件 ID
-  SdkMediaKind kind = 2;  // 媒体类型
-  string file_name = 3;  // 文件名
-  string mime_type = 4;  // MIME 类型
-  int64 size = 5;  // 文件大小（字节）
-  string url = 6;  // 原始访问 URL（可为空）
-  string cdn_url = 7;  // CDN 访问 URL（可为空）
-  string thumb_file_id = 8;  // 缩略图文件 ID（图片/视频可用）
-  string thumb_url = 9;  // 缩略图 URL（可为空）
-  string thumb_cdn_url = 10;  // 缩略图 CDN URL（可为空）
-  MediaDimensions dimensions = 11;  // 媒体宽高（图片/视频可用）
-  uint32 duration_ms = 12;  // 时长（音视频可用，毫秒）
-  string checksum = 13;  // 内容校验（优先 SHA256）
-  map<string, string> metadata = 14;  // 扩展属性（codec、fps、waveform 等）
-}
-
-// 批量解析 SDK 媒体附件请求
+// Resolve 1..50 message-bound attachment requests in the signed user's application.
 message ResolveSdkMediaAttachmentsRequest {
-  repeated string file_ids = 1;  // 需解析的文件 ID 列表
-  bool include_url = 2;  // 是否附带可访问 URL
-  int32 expires_in = 3;  // URL 有效期（秒）
-  string conversation_id = 4;  // 会话 ID（可用于 ACL 校验）
+  reserved 1, 2, 3, 4;
+  reserved "file_ids", "include_url", "expires_in", "conversation_id";
+  // file_id, conversation_id and positive message_seq are required for every item.
+  // Other fields have the same meaning and defaults as GetFileUrl.
+  // Identity and application come only from the signed context; service delegation is forbidden.
+  repeated GetFileUrlRequest requests = 5;
 }
 
-// 批量解析 SDK 媒体附件响应
+// Every input has exactly one result, at the same index, including repeated inputs.
+// Request-level authentication and invalid batch sizes fail the RPC itself.
+// Success is a resolved address with its expiry, not a download completion.
+// This query has no idempotency key, pagination or events; retries recheck authorization.
+// Unavailable and DeadlineExceeded are retryable. Signed addresses are sensitive credentials.
 message ResolveSdkMediaAttachmentsResponse {
-  repeated SdkMediaAttachment attachments = 1;
-  bool success = 2;
-  string error_message = 3;
+  reserved 1, 2, 3;
+  reserved "attachments", "success", "error_message";
+  repeated ResolveSdkMediaAttachmentResult results = 4;
+}
+
+message ResolveSdkMediaAttachmentResult {
+  oneof outcome {
+    GetFileUrlResponse access = 1;
+    // Canonical gRPC status code and fixed public message; includes no resource details.
+    google.rpc.Status error = 2;
+  }
 }
