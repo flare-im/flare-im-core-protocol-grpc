@@ -116,6 +116,28 @@ service PushAdminService {
       budget: "management_reads" timeout_ms: 3000 max_body_bytes: 1024
     };
   }
+  // 本应用每个推送厂商的投递健康：最近 1 小时与 24 小时的成功、失败、死令牌数，以及最近一次失败的原因码。
+  rpc AdminQueryPushHealth(AdminQueryPushHealthRequest) returns (AdminQueryPushHealthResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { get: "/api/v1/admin/push/health" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      permission: "core:push:read"
+      budget: "management_reads" timeout_ms: 3000 max_body_bytes: 1024
+    };
+  }
+  // 给本应用一个用户的每条推送绑定（或只给 device_id 那一台）发一条固定文案的测试通知，最多等 8 秒拿厂商结果。
+  // 每个应用每分钟最多 6 次。
+  rpc AdminSendTestPush(AdminSendTestPushRequest) returns (AdminSendTestPushResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_STAFF auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/admin/push/tests" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      permission: "core:push:write"
+      idempotency: REQUIREMENT_REQUIRED audit_reason: REQUIREMENT_REQUIRED
+      budget: "management_commands" timeout_ms: 12000 max_body_bytes: 1024
+    };
+  }
 }
 
 enum DevicePushProvider {
@@ -349,6 +371,53 @@ message PushTraceView {
 message AdminQueryPushTraceResponse {
   repeated PushTraceView traces = 1;
   string user_id = 2;
+}
+
+// 应用取自员工上下文，请求不带参数。
+message AdminQueryPushHealthRequest {}
+
+// 一段时间里厂商调用的结果数。死令牌同时计入失败。
+message PushHealthCounts {
+  uint32 success = 1;
+  uint32 failure = 2;
+  uint32 dead_tokens = 3;
+}
+
+message PushProviderHealth {
+  // apns、fcm、getui、jpush。
+  string provider = 1;
+  PushHealthCounts last_hour = 2;
+  PushHealthCounts last_day = 3;
+  // 24 小时内最近一次失败的厂商原因码；没有失败时为空。
+  string last_error_code = 4;
+  int64 last_error_at_ms = 5;
+}
+
+message AdminQueryPushHealthResponse {
+  // 每个厂商一行，顺序固定，没有调用的厂商计数为零。
+  repeated PushProviderHealth providers = 1;
+}
+
+message AdminSendTestPushRequest {
+  string user_id = 1;
+  // 只发这一台设备；不带时发给这个用户的每条绑定。
+  optional string device_id = 2;
+}
+
+message TestPushResult {
+  string device_id = 1;
+  string provider = 2;
+  // 厂商结果：accepted、invalid_token、terminal、retryable、expired、breaker_open、throttled。
+  string outcome = 3;
+  // 厂商原因码；没有时为空。
+  string code = 4;
+}
+
+message AdminSendTestPushResponse {
+  // 等到厂商结果的设备。
+  repeated TestPushResult results = 1;
+  // 还有设备没等到厂商结果。
+  bool pending = 2;
 }
 
 message PushOptions {

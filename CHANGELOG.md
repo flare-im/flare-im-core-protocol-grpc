@@ -52,6 +52,11 @@
 - `push_service.proto`：`RegisterDevicePushTokenResponse.deliverable`(3) 与 `InspectDevicePushBindingResponse.deliverable`(4)，
   proto3 `optional bool`：签名上下文里的应用对请求的推送通道已启用且已发布。Push Proxy 只在用户路由上填；
   不带表示旧服务端，客户端按可投递处理。构造这两个响应字面量的代码需要补上该字段或用 `..Default::default()`。
+- `push_service.proto`：`PushAdminService` 新增两个员工接口。`AdminQueryPushHealth`（GET `/api/v1/admin/push/health`，
+  `core:push:read`）按厂商答复最近 1 小时与 24 小时的成功、失败、死令牌数和最近一次失败的原因码（`PushProviderHealth`、
+  `PushHealthCounts`）；`AdminSendTestPush`（POST `/api/v1/admin/push/tests`，`core:push:write`，要求审计原因与幂等键）
+  给一个用户的推送绑定发测试通知，答复各设备的厂商结果（`TestPushResult`）与是否还有设备没等到（`pending`）。
+  实现 `PushAdminService` 的代码需要补上这两个方法。
 
 ## 2.3.0 — 未发布
 
