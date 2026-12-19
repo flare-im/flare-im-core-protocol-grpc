@@ -114,6 +114,23 @@ service MediaUserService {
       budget: "media_commands" timeout_ms: 5000 max_body_bytes: 262144
     };
   }
+  // Both operations authorize the original message, even for an existing variant.
+  rpc ResolveMessageImageVariant(MessageImageVariantRequest) returns (ResolveMessageImageVariantResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/image-variants/resolve" body: "*" }
+      kind: KIND_QUERY response: RESPONSE_API_JSON
+      budget: "media_queries" timeout_ms: 5000 max_body_bytes: 2048
+    };
+  }
+  rpc PrepareMessageImageVariant(MessageImageVariantRequest) returns (PrepareMessageImageVariantResponse) {
+    option (flare.gateway.v1.route) = {
+      audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
+      http: { post: "/api/v1/medias/image-variants/prepare" body: "*" }
+      kind: KIND_COMMAND response: RESPONSE_API_JSON
+      budget: "media_commands" timeout_ms: 15000 max_body_bytes: 2048
+    };
+  }
   rpc GetFileUrl(GetFileUrlRequest) returns (GetFileUrlResponse) {
     option (flare.gateway.v1.route) = {
       audience: AUDIENCE_USER auth: AUTH_REQUIRED scope: SCOPE_APP
@@ -542,6 +559,40 @@ message ListReferencesResponse {
 // ----------------------------------------------------------------------------
 // 访问与删除
 // ----------------------------------------------------------------------------
+
+enum ImageVariantProfile {
+  IMAGE_VARIANT_UNSPECIFIED = 0;
+  IMAGE_VARIANT_CLIPBOARD_2560_V1 = 1;
+}
+
+message MessageImageVariantRequest {
+  string file_id = 1;
+  string conversation_id = 2;
+  int64 message_seq = 3 [jstype = JS_STRING];
+  ImageVariantProfile profile = 4;
+}
+
+message ReadyMessageImageVariant {
+  string url = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  string content_type = 3;
+  uint64 byte_size = 4 [jstype = JS_STRING];
+  uint32 width = 5;
+  uint32 height = 6;
+}
+
+message MissingMessageImageVariant {}
+message ResolveMessageImageVariantResponse {
+  oneof outcome {
+    ReadyMessageImageVariant ready = 1;
+    MissingMessageImageVariant missing = 2;
+  }
+}
+
+// No ticket. Resolve again under the current user context after preparation.
+message PrepareMessageImageVariantResponse {
+  bool prepared = 1;
+}
 
 // 获取文件 URL 请求
 message GetFileUrlRequest {
