@@ -411,7 +411,8 @@ message UpdateUserNotificationSettingsRequest {
   optional flare.common.v1.NotificationPreview preview = 3;
   optional flare.common.v1.MultiDeviceAlertPolicy multi_device = 4;
   uint64 base_settings_version = 5;                     // 客户端已知版本；0 表示不校验
-  optional bool foreground_alerts = 6;
+  reserved 6;
+  reserved "foreground_alerts";
   optional bool sound = 7;
   optional bool vibration = 8;
 }
